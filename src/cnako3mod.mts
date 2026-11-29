@@ -192,6 +192,16 @@ export class CNako3 extends NakoCompiler {
     this.getLogger().addListener(logLevel, ({ nodeConsole }) => {
       console.log(nodeConsole)
     })
+    // 『回数』の定数化に向けた移行警告 (#2703) は、-w を付けなくても必ず表示する。
+    // (移行期間の警告は、既定の 'error' レベルのままでは利用者に届かないため)
+    // -w などで警告レベル以上が有効な場合は、上のリスナーで表示されるので追加しない。
+    if (logLevel === 'error') {
+      this.getLogger().addListener('warn', ({ level, nodeConsole }) => {
+        if (level === 'warn' && nodeConsole.includes('issues/2703')) {
+          console.log(nodeConsole)
+        }
+      })
+    }
 
     const args: any = {
       compile: app.compile || false,

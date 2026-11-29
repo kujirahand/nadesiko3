@@ -871,6 +871,22 @@ export class NakoGen {
   }
 
   /**
+   * システム変数『回数』への書き込みを検出したら、コンパイル時に警告を出す #2703
+   * (2027年5月以降はエラーにする予定。それまでは移行期間として警告のみ)
+   * トップレベルの変数は『main__回数』のように接頭辞が付くことがあるため、表示名で判定する。
+   * @param name 変数名
+   * @param node 警告位置を示すノード
+   */
+  warnKaisuAssign (name: string, node: Ast): void {
+    if (NakoGen.getDispVarName(name) !== '回数') { return }
+    this.__self.getLogger().warn(
+      'システム変数『回数』への代入は、2027年5月以降はエラーになります。' +
+      '『回数』はループが管理する定数です。' +
+      '数を数えたい場合は『件数』『カウント』など別の変数名を使ってください。' +
+      '詳細: https://github.com/kujirahand/nadesiko3/issues/2703', node)
+  }
+
+  /**
    * 定義済みの変数の参照
    * @param {string} name
    * @param {Ast} position
@@ -1452,6 +1468,7 @@ export class NakoGen {
       const varName = node.word
       // 定数はループ変数に指定できない #2400
       this.checkVarWritable(varName, node, 'はループ変数に指定できません。別の変数名を指定してください。')
+      this.warnKaisuAssign(varName, node)
       this.varsSet.names.add(varName)
       loopVarSetter = this.varname_set(varName, varI)
     }
@@ -1548,6 +1565,7 @@ export class NakoGen {
       const valueVar = node.word
       // 定数は『反復』のループ変数に指定できない #2400
       this.checkVarWritable(valueVar, node, 'は『反復』のループ変数に指定できません。別の変数名を指定してください。')
+      this.warnKaisuAssign(valueVar, node)
       this.varsSet.names.add(valueVar)
       taisyoPrefex = this.varname_set(valueVar, loopValueVar)
     }
@@ -2277,6 +2295,7 @@ export class NakoGen {
       const name: string = (nodeName as AstStrValue).value
       // 定数は増減できない #2400
       this.checkVarWritable(name, node, 'は既に定義済みなので、値を増減することはできません。')
+      this.warnKaisuAssign(name, node)
       let res = this.findVar(name, valueVar)
       if (res === null) {
         this.varsSet.names.add(name)
@@ -2331,6 +2350,8 @@ export class NakoGen {
     const name: string = node.name
     const res = this.findVar(name, value)
     let code = '/*[convLet]*/'
+    // 『回数』への代入は警告する (新規変数として扱われる経路も含む) #2703
+    this.warnKaisuAssign(name, node)
     if (res === null) {
       this.varsSet.names.add(name)
       code = `${this.varname_set(name, value)};`
