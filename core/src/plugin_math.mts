@@ -45,7 +45,7 @@ export default {
       return Math.tan(v)
     }
   },
-  'ARCSIN': { // @ラジアン単位VのARCSINを求める // @ARCSIN
+  'ARCSIN': { // @VのARCSINをラジアン単位で求める // @ARCSIN
     type: 'func',
     josi: [['の']],
     pure: true,
@@ -53,7 +53,7 @@ export default {
       return Math.asin(v)
     }
   },
-  'ARCCOS': { // @ラジアン単位VのARCCOSを求める // @ARCCOS
+  'ARCCOS': { // @VのARCCOSをラジアン単位で求める // @ARCCOS
     type: 'func',
     josi: [['の']],
     pure: true,
@@ -61,7 +61,7 @@ export default {
       return Math.acos(v)
     }
   },
-  'ARCTAN': { // @ラジアン単位VのARCTANを求める // @ARCTAN
+  'ARCTAN': { // @VのARCTANをラジアン単位で求める // @ARCTAN
     type: 'func',
     josi: [['の']],
     pure: true,
