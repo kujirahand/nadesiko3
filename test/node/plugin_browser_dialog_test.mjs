@@ -165,6 +165,17 @@ describe('plugin_browser_dialog_test', () => {
     assert.ok(doc.getElementById('nako3dialog-style'))
   })
 
+  it('標準スタイルに margin: auto があり、ページ側の CSS リセットでも中央表示される #2721', async () => {
+    const log = await run('「こんにちは」と言う。「終わり」を表示', (dlg) => {
+      getButton(doc, 'OK').click()
+    })
+    assert.strictEqual(log, '終わり')
+    // 埋め込み先ページの *{margin:0} リセットに UA の margin:auto を
+    // 上書きされても中央に出るよう、標準スタイル側で明示する
+    const styleText = doc.getElementById('nako3dialog-style').textContent
+    assert.match(styleText, /\.nako3dialog[^{]*\{[^}]*margin:\s*auto/)
+  })
+
   it('DOMスキン設定をダイアログと各部品に適用し、標準クラスと戻り値を保つ #2552', async () => {
     const calls = []
     const setup = (nako) => {
