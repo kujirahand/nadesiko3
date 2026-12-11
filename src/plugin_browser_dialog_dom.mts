@@ -32,6 +32,7 @@ export interface NakoDialogResult {
 const STYLE_ID = 'nako3dialog-style'
 const STYLE_TEXT = `
 .nako3dialog:not(:where(.nako3dialog-skinned)), :where(.nako3dialog-skinned) {
+  margin: auto;
   box-sizing: border-box; min-width: 280px; max-width: min(90vw, 560px);
   padding: 20px 20px 16px; border: 1px solid #ccc; border-radius: 8px;
   background: #fff; color: #222; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
