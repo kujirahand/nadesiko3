@@ -48,3 +48,17 @@ export function exit(code: number): void {
     (globalThis as any).Deno.exit(code)
   }
 }
+
+/** 終了コードを設定する(即時終了はしない) */
+export function setExitCode(code: number): void {
+  if (typeof (globalThis as any).process !== 'undefined') {
+    (globalThis as any).process.exitCode = code
+  }
+  if (typeof (globalThis as any).Deno !== 'undefined') {
+    try {
+      (globalThis as any).Deno.exitCode = code
+    } catch {
+      // 設定できない環境では何もしない
+    }
+  }
+}

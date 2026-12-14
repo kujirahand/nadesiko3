@@ -24,7 +24,7 @@ import PluginNode from './plugin_node.mjs'
 import app from './commander_ja.mjs'
 
 
-import { getEnv, isWindows, getCommandLineArgs, exit } from './deno_wrapper.mjs'
+import { getEnv, isWindows, getCommandLineArgs, exit, setExitCode } from './deno_wrapper.mjs'
 
 // __dirname のために
 const __filename = url.fileURLToPath(import.meta.url)
@@ -123,6 +123,9 @@ export async function fetchImportUrl(
 
 /** CNako3 */
 export class CNako3 extends NakoCompiler {
+  /** loggerのエラー出力を一時的に抑止するか (ワンライナーの再試行用) #2499 */
+  suppressErrorLog: boolean = false
+
   debug: boolean
   version: string
 
@@ -189,8 +192,14 @@ export class CNako3 extends NakoCompiler {
     } else if (app.warn) {
       logLevel = 'warn'
     }
-    this.getLogger().addListener(logLevel, ({ nodeConsole }) => {
-      console.log(nodeConsole)
+    // エラーは標準エラー出力へ、それ以外(警告/デバッグなど)は従来通り標準出力へ出す #2499
+    this.getLogger().addListener(logLevel, ({ level, nodeConsole }) => {
+      if (level === 'error') {
+        if (this.suppressErrorLog) { return }
+        console.error(nodeConsole)
+      } else {
+        console.log(nodeConsole)
+      }
     })
     // 『回数』の定数化に向けた移行警告 (#2703) は、-w を付けなくても必ず表示する。
     // (移行期間の警告は、既定の 'error' レベルのままでは利用者に届かないため)
@@ -266,7 +275,7 @@ export class CNako3 extends NakoCompiler {
     }
     // ワンライナーで実行する
     if (opt.one_liner) {
-      this.cnakoOneLiner(opt)
+      await this.cnakoOneLiner(opt)
       return
     }
 
@@ -315,12 +324,18 @@ export class CNako3 extends NakoCompiler {
     try {
       // コンパイルと実行を行うメソッド
       const g = await this.runAsync(src, opt.mainfile)
+      // 非同期プログラムのエラーは例外にならず numFailures が増えるだけの場合がある #2499
+      if (g && g.numFailures > 0) {
+        setExitCode(1)
+      }
       return g
     } catch (e: any) {
       // 文法エラーなどがあった場合
       if (opt.debug || opt.trace) {
         throw e
       }
+      // エラーはloggerが出力済みなので、ここでは終了コードのみ設定する #2499
+      setExitCode(1)
     }
   }
 
@@ -528,7 +543,12 @@ export class CNako3 extends NakoCompiler {
 
     if (opt.run) {
       exec(`node ${opt.output}`, function(err, stdout, stderr) {
-        if (err) { console.log('[ERROR]', stderr) }
+        if (err) {
+          if (stdout) { console.log(stdout) }
+          console.error('[ERROR]', stderr)
+          setExitCode(1)
+          return
+        }
         console.log(stdout)
       })
     }
@@ -536,27 +556,52 @@ export class CNako3 extends NakoCompiler {
 
   // ワンライナーの場合
   async cnakoOneLiner(opt: any) {
-    const org = opt.source
-    try {
-      if (opt.source.indexOf('表示') < 0) {
-        opt.source = '' + opt.source + 'を表示。'
-      }
-      await this.runAsync(opt.source, 'main.nako3')
-    } catch (e) {
-      // エラーになったら元のワンライナーで再挑戦
+    const org: string = opt.source
+    const src: string = org.indexOf('表示') < 0 ? org + 'を表示。' : org
+    // 現在の NakoGlobal の失敗数 (同じ NakoGlobal が再利用され累積するため差分で判定する)
+    const currentFailures = (): number => {
+      const gl: any[] = (this as any).__globals
+      return (gl && gl.length > 0) ? (gl[gl.length - 1].numFailures || 0) : 0
+    }
+    // 1回目: 「を表示。」を付けて実行 (失敗しても再試行できるよう、エラー出力を抑止する)
+    if (src !== org) {
+      const before = currentFailures()
+      let ok = false
+      this.suppressErrorLog = true
       try {
-        if (opt.source !== org) {
-          await this.runAsync(org, 'main.nako3')
-        } else {
-          throw e
-        }
-      } catch (e: any) {
-        if (this.debug) {
-          throw e
-        } else {
-          console.error(e.message)
-        }
+        const g = await this.runAsync(src, 'main.nako3')
+        const after = g ? g.numFailures : currentFailures()
+        ok = after <= before
+      } catch {
+        ok = false
+      } finally {
+        this.suppressErrorLog = false
       }
+      if (ok) { return }
+    }
+    // 再試行できない場合 (元から同じソース)
+    // エラーはloggerが出力済みなので、ここでは終了コードのみ設定する #2499
+    if (src === org) {
+      const before = currentFailures()
+      try {
+        const g = await this.runAsync(org, 'main.nako3')
+        const after = g ? g.numFailures : currentFailures()
+        if (after > before) { setExitCode(1) }
+      } catch (e: any) {
+        if (this.debug) { throw e }
+        setExitCode(1)
+      }
+      return
+    }
+    // 2回目: 元のワンライナーで再挑戦 (エラーは通常通り出力する)
+    const before2 = currentFailures()
+    try {
+      const g = await this.runAsync(org, 'main.nako3')
+      const after = g ? g.numFailures : currentFailures()
+      if (after > before2) { setExitCode(1) }
+    } catch (e: any) {
+      if (this.debug) { throw e }
+      setExitCode(1)
     }
   }
 
