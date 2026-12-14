@@ -2748,11 +2748,21 @@ ${syncMain}(__self)
     'plugin_system_stdio.mjs',
     'plugin_system_timer.mjs'
   ]
+  const usedImportNames = new Set<string>()
   for (const f of opt.importFiles) {
     if (noRegisterFiles.includes(f)) { continue }
-    const ff = 'nako3runtime_' + f.replace(/\.(js|mjs)$/, '').replace(/[^a-zA-Z0-9_]/g, '_')
+    // サニタイズで別パスが同じ識別子になる場合があるため、重複時は連番を付けて一意にする #1865
+    let ff = 'nako3runtime_' + f.replace(/\.(js|mjs)$/, '').replace(/[^a-zA-Z0-9_]/g, '_')
+    if (usedImportNames.has(ff)) {
+      let n = 2
+      while (usedImportNames.has(`${ff}_${n}`)) { n++ }
+      ff = `${ff}_${n}`
+    }
+    usedImportNames.add(ff)
     importNames.push(ff)
-    codeImportFiles += `import ${ff} from './nako3runtime/${f}'\n`
+    // '/' を含む場合は生成ファイルからの相対パス(外部プラグイン) #1865
+    const importPath = f.includes('/') ? `./${f}` : `./nako3runtime/${f}`
+    codeImportFiles += `import ${ff} from ${JSON.stringify(importPath)}\n`
   }
   // ---
   const initCode = gen.getPluginInitCode()

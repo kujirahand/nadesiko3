@@ -100,4 +100,146 @@ describe('node_test(cnako)', () => {
       fs.rmSync(tempDir, { recursive: true, force: true })
     }
   }).timeout(30000)
+
+  it('cnako3 -cで単独ファイルの外部JSプラグインを同梱できる #1865', function () {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nako3-compile-ext-plugin-'))
+    try {
+      fs.writeFileSync(path.join(tempDir, 'ext_plugin.mjs'), `export default {
+  'meta': {
+    type: 'const',
+    value: {
+      pluginName: 'ext_plugin',
+      description: '外部プラグインのテスト',
+      pluginVersion: '1.0.0',
+      nakoRuntime: ['cnako']
+    }
+  },
+  '初期化': {
+    type: 'func',
+    josi: [],
+    pure: true,
+    fn: function (sys) {}
+  },
+  '外部挨拶取得': {
+    type: 'func',
+    josi: [],
+    pure: true,
+    fn: function () { return 'ext-plugin-ok' }
+  }
+}
+`)
+      const output = compileAndRun(tempDir, '!「ext_plugin.mjs」を取り込む。\n外部挨拶取得して表示。')
+      assert.strictEqual(output, 'ext-plugin-ok')
+      assert.strictEqual(
+        fs.existsSync(path.join(tempDir, 'nako3runtime', 'plugins', 'ext_plugin.mjs')),
+        true,
+        '外部プラグインがnako3runtime/pluginsへコピーされるべき'
+      )
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true })
+    }
+  }).timeout(30000)
+
+  it('cnako3 -cでnpmパッケージ形式の外部JSプラグインと依存パッケージを同梱できる #1865', function () {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nako3-compile-ext-pkg-'))
+    try {
+      const pkgDir = path.join(tempDir, 'vendor', 'node_modules', 'extpkg')
+      const depDir = path.join(tempDir, 'vendor', 'node_modules', 'extdep')
+      fs.mkdirSync(pkgDir, { recursive: true })
+      fs.mkdirSync(depDir, { recursive: true })
+      fs.writeFileSync(path.join(pkgDir, 'package.json'), JSON.stringify({
+        name: 'extpkg', version: '1.0.0', main: 'extpkg.js', dependencies: { extdep: '*' }
+      }))
+      fs.writeFileSync(path.join(pkgDir, 'extpkg.js'), `module.exports = {
+  'meta': {
+    type: 'const',
+    value: {
+      pluginName: 'extpkg',
+      description: 'npm形式の外部プラグインのテスト',
+      pluginVersion: '1.0.0',
+      nakoRuntime: ['cnako']
+    }
+  },
+  '初期化': {
+    type: 'func',
+    josi: [],
+    pure: true,
+    fn: function (sys) {}
+  },
+  '依存挨拶取得': {
+    type: 'func',
+    josi: [],
+    pure: true,
+    fn: function () { return require('extdep').message }
+  }
+}
+`)
+      fs.writeFileSync(path.join(depDir, 'package.json'), JSON.stringify({
+        name: 'extdep', version: '1.0.0', main: 'index.js'
+      }))
+      fs.writeFileSync(path.join(depDir, 'index.js'), "module.exports = { message: 'ext-dep-ok' }\n")
+      const pluginPath = path.join(pkgDir, 'extpkg.js').replace(/\\/g, '/')
+      const output = compileAndRun(tempDir, `!「${pluginPath}」を取り込む。\n依存挨拶取得して表示。`)
+      assert.strictEqual(output, 'ext-dep-ok')
+      assert.strictEqual(
+        fs.existsSync(path.join(tempDir, 'node_modules', 'extpkg', 'extpkg.js')),
+        true,
+        'パッケージがnode_modulesへコピーされるべき'
+      )
+      assert.strictEqual(
+        fs.existsSync(path.join(tempDir, 'node_modules', 'extdep')),
+        true,
+        '依存パッケージがnode_modulesへコピーされるべき'
+      )
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true })
+    }
+  }).timeout(30000)
+
+  it('cnako3 -cで生成先と同じnode_modulesにあるプラグインでも実行できる #1865', function () {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nako3-compile-ext-sameplace-'))
+    try {
+      // 生成先(tempDir/node_modules)とコピー元が同じ場所になるケース
+      const pkgDir = path.join(tempDir, 'node_modules', 'extpkg2')
+      fs.mkdirSync(pkgDir, { recursive: true })
+      fs.writeFileSync(path.join(pkgDir, 'package.json'), JSON.stringify({
+        name: 'extpkg2', version: '1.0.0', main: 'extpkg2.js'
+      }))
+      fs.writeFileSync(path.join(pkgDir, 'extpkg2.js'), `module.exports = {
+  'meta': { type: 'const', value: { pluginName: 'extpkg2', pluginVersion: '1.0.0', nakoRuntime: ['cnako'] } },
+  '初期化': { type: 'func', josi: [], pure: true, fn: function (sys) {} },
+  '同所挨拶取得': { type: 'func', josi: [], pure: true, fn: function () { return 'same-place-ok' } }
+}
+`)
+      const pluginPath = path.join(pkgDir, 'extpkg2.js').replace(/\\/g, '/')
+      const output = compileAndRun(tempDir, `!「${pluginPath}」を取り込む。\n同所挨拶取得して表示。`)
+      assert.strictEqual(output, 'same-place-ok')
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true })
+    }
+  }).timeout(30000)
+
+  it('cnako3 -cで識別子が衝突する名前の外部プラグインを2つ同梱できる #1865', function () {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nako3-compile-ext-collision-'))
+    try {
+      // a-b.mjs と a_b.mjs は生成コードのimport識別子が衝突しやすい名前の組み合わせ
+      const makePlugin = (file, funcName, value) => {
+        fs.writeFileSync(path.join(tempDir, file), `export default {
+  'meta': { type: 'const', value: { pluginName: '${file}', pluginVersion: '1.0.0', nakoRuntime: ['cnako'] } },
+  '初期化': { type: 'func', josi: [], pure: true, fn: function (sys) {} },
+  '${funcName}': { type: 'func', josi: [], pure: true, fn: function () { return '${value}' } }
+}
+`)
+      }
+      makePlugin('a-b.mjs', '甲挨拶取得', 'a-b-ok')
+      makePlugin('a_b.mjs', '乙挨拶取得', 'a_b-ok')
+      const output = compileAndRun(
+        tempDir,
+        '!「a-b.mjs」を取り込む。\n!「a_b.mjs」を取り込む。\n甲挨拶取得して表示。乙挨拶取得して表示。'
+      )
+      assert.strictEqual(output, 'a-b-ok\na_b-ok')
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true })
+    }
+  }).timeout(30000)
 })
