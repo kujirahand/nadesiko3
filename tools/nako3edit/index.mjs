@@ -238,7 +238,8 @@ function apiRun (res, params) {
       result = execSync(cmd).toString()
     } catch (err) {
       console.error(err)
-      res.end('[ERROR]実行に失敗しました。' + err.toString())
+      res.end('[ERROR]実行に失敗しました。' + err.toString() + '\n' +
+        (err.stdout ? err.stdout.toString() : '') + (err.stderr ? err.stderr.toString() : ''))
       return
     }
     console.log('[run] file=', fname)
@@ -269,7 +270,8 @@ function apiRunDirect(res, params) {
       result = execSync(cmd).toString()
     } catch (err) {
       console.error(err)
-      res.end('[ERROR]実行に失敗しました。' + err.toString())
+      res.end('[ERROR]実行に失敗しました。' + err.toString() + '\n' +
+        (err.stdout ? err.stdout.toString() : '') + (err.stderr ? err.stderr.toString() : ''))
       return
     }
     console.log('[run] file=', fname)
