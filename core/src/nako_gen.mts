@@ -1148,7 +1148,16 @@ export class NakoGen {
     code += block.split('\n').map((line) => '  ' + line).join('\n') + '\n'
     // 関数の最後に、変数「それ」をreturnするようにする
     if (this.speedMode.invalidSore === 0) {
-      code += `  return (${this.varname_get('それ')});\n`
+      const soreCode = this.varname_get('それ')
+      if (this.warnUndefinedReturnUserFunc) {
+        // 厳しくチェック時は、暗黙の戻り値がundefinedなら警告する #1933
+        // ※引数のnameを使う (ブロック内の無名関数定義でthis.defFuncNameが上書きされるため) #1933
+        const funcName: string = (name) ? name : '無名関数'
+        const poolIndex = this.addConstPool(`ユーザ関数『${funcName}』からundefinedが返されています`, [], node.file, node.line)
+        code += `  return (__self.chk(${soreCode}, ${poolIndex}));\n`
+      } else {
+        code += `  return (${soreCode});\n`
+      }
     }
     // パフォーマンスモニタ:ユーザ関数のinject
     code += performanceMonitorInjectAtEnd

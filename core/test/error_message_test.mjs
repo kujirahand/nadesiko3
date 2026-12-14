@@ -263,6 +263,41 @@ describe('error_message', () => {
       await compiler.runAsync('!厳しくチェック;xを表示', 'main.nako3')
       assert.strictEqual(log.split('。')[0], '[警告]main.nako3(1行目): 変数『x』は定義されていません')
     })
+    it('厳しくチェック時、戻り値を明示しない関数がundefinedを返したとき #1933', async () => {
+      const compiler = new NakoCompiler()
+      let log = ''
+      compiler.logger.addListener('warn', ({ noColor }) => { log += noColor })
+      await compiler.runAsync('!厳しくチェック\n●(誰に)挨拶とは\n  (誰)を表示。\nここまで。\n「友人」に挨拶する。', 'main.nako3')
+      assert.ok(log.includes('ユーザ関数『main__挨拶』からundefinedが返されています'), log)
+    })
+    it('厳しくチェック時、『それは戻り値無し』で暗黙の戻り値の警告を抑制できる #1933', async () => {
+      const compiler = new NakoCompiler()
+      let log = ''
+      compiler.logger.addListener('warn', ({ noColor }) => { log += noColor })
+      await compiler.runAsync('!厳しくチェック\n●(誰に)挨拶とは\n  それは戻り値無し。\n  (誰)を表示。\nここまで。\n「友人」に挨拶する。', 'main.nako3')
+      assert.ok(!log.includes('からundefinedが返されています'), log)
+    })
+    it('厳しくチェック時、値を返す関数では暗黙の戻り値の警告が出ない #1933', async () => {
+      const compiler = new NakoCompiler()
+      let log = ''
+      compiler.logger.addListener('warn', ({ noColor }) => { log += noColor })
+      await compiler.runAsync('!厳しくチェック\n●計算とは\n  それは3*2\nここまで。\n計算して表示。', 'main.nako3')
+      assert.ok(!log.includes('からundefinedが返されています'), log)
+    })
+    it('厳しくチェック時、関数内の無名関数定義があっても外側の関数名で警告する #1933', async () => {
+      const compiler = new NakoCompiler()
+      let log = ''
+      compiler.logger.addListener('warn', ({ noColor }) => { log += noColor })
+      await compiler.runAsync('!厳しくチェック\n●テストとは\n  F=関数(x) それは、x。ここまで。\nここまで。\nテストする。', 'main.nako3')
+      assert.ok(log.includes('ユーザ関数『main__テスト』からundefinedが返されています'), log)
+    })
+    it('厳しくチェックなしでは暗黙の戻り値の警告が出ない #1933', async () => {
+      const compiler = new NakoCompiler()
+      let log = ''
+      compiler.logger.addListener('warn', ({ noColor }) => { log += noColor })
+      await compiler.runAsync('●(誰に)挨拶とは\n  (誰)を表示。\nここまで。\n「友人」に挨拶する。', 'main.nako3')
+      assert.ok(!log.includes('からundefinedが返されています'), log)
+    })
     it('存在しない高速化オプションを指定したとき', async () => {
       const compiler = new NakoCompiler()
       let log = ''
