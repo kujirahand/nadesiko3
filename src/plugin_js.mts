@@ -7,9 +7,9 @@ const PluginJS = {
     value: {
       pluginName: 'plugin_js',
       description: 'JavaScriptとの連携命令を提供するプラグイン',
-      pluginVersion: '3.8.12',
+      pluginVersion: '3.8.13',
       nakoRuntime: ['wnako', 'cnako'],
-      nakoVersion: '3.8.12'
+      nakoVersion: '3.8.13'
     }
   },
   '初期化': {
