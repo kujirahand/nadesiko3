@@ -325,20 +325,161 @@ export class CNako3 extends NakoCompiler {
   }
 
   /**
+   * 取り込まれた外部JSプラグインを集め、生成先での配置情報を決める #1865
+   */
+  collectExternalPlugins(): { filePath: string, importEntry: string, pkgName: string, pkgRoot: string, destFile: string }[] {
+    const result: { filePath: string, importEntry: string, pkgName: string, pkgRoot: string, destFile: string }[] = []
+    const usedNames = new Set<string>()
+    const srcDir = path.resolve(__dirname)
+    const coreSrcDir = path.resolve(__dirname, '..', 'core', 'src')
+    const isUnder = (file: string, dir: string) => {
+      const rel = path.relative(dir, file)
+      return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel)
+    }
+    for (const filePath of Object.keys(this.dependencies)) {
+      if (!/\.m?js$/.test(filePath)) { continue }
+      // URLのプラグインは同梱できない
+      if (/^https?:\/\//.test(filePath)) {
+        console.warn(`[警告] スタンドアロン生成では URL のプラグインを同梱できません: ${filePath}`)
+        continue
+      }
+      // ランタイム同梱のプラグイン(src/ や core/src/ 配下)は本対応の対象外(従来どおり)
+      const abs = path.resolve(filePath)
+      if (isUnder(abs, srcDir) || isUnder(abs, coreSrcDir)) { continue }
+      const posix = abs.split(path.sep).join('/')
+      const idx = posix.lastIndexOf('/node_modules/')
+      if (idx >= 0) {
+        // npmパッケージ: 最後の node_modules の後ろからパッケージ名を得る
+        const parts = posix.substring(idx + '/node_modules/'.length).split('/')
+        const nameLen = parts[0].startsWith('@') ? 2 : 1
+        if (parts.length <= nameLen) { continue }
+        const pkgName = parts.slice(0, nameLen).join('/')
+        const pkgRoot = posix.substring(0, idx) + '/node_modules/' + pkgName
+        const relFile = parts.slice(nameLen).join('/')
+        result.push({
+          filePath: abs,
+          importEntry: `node_modules/${pkgName}/${relFile}`,
+          pkgName,
+          pkgRoot: pkgRoot.split('/').join(path.sep),
+          destFile: ''
+        })
+      } else {
+        // 単独ファイルのプラグイン: nako3runtime/plugins/ へ配置する(同名は連番で回避)
+        // 元フォルダが "type":"module" の .js は、配置先でESMとして読まれるよう .mjs に変える
+        let base = path.basename(abs)
+        if (path.extname(base) === '.js') {
+          try {
+            const pkg = JSON.parse(fs.readFileSync(path.join(path.dirname(abs), 'package.json'), 'utf-8'))
+            if (pkg.type === 'module') { base = base.replace(/\.js$/, '.mjs') }
+          } catch { /* package.json が無ければそのまま */ }
+        }
+        const ext = path.extname(base)
+        const stem = base.substring(0, base.length - ext.length)
+        let name = base
+        let n = 2
+        while (usedNames.has(name)) { name = `${stem}_${n++}${ext}` }
+        usedNames.add(name)
+        result.push({
+          filePath: abs,
+          importEntry: `nako3runtime/plugins/${name}`,
+          pkgName: '',
+          pkgRoot: '',
+          destFile: name
+        })
+      }
+    }
+    return result
+  }
+
+  /**
+   * 外部JSプラグインと、その依存パッケージを生成先へコピーする #1865
+   */
+  copyExternalPlugins(plugins: { filePath: string, importEntry: string, pkgName: string, pkgRoot: string, destFile: string }[], outDir: string) {
+    const outNodeModules = path.join(outDir, 'node_modules')
+    const runtimeModules = path.join(__dirname, '..', 'node_modules')
+    const copied = new Set<string>()
+    // nadesiko3 と nadesiko3core はランタイム本体(nako3runtime)そのものなので、コピーしない
+    const skipPackages = new Set(['nadesiko3', 'nadesiko3core'])
+    // 依存パッケージの場所を探す(パッケージ内 → 含まれる node_modules → 親階層 → ランタイム)
+    const findPackage = (name: string, pkgDir: string): string | null => {
+      const candidates: string[] = [path.join(pkgDir, 'node_modules', name)]
+      let dir = path.dirname(pkgDir)
+      for (;;) {
+        if (path.basename(dir) === 'node_modules') { candidates.push(path.join(dir, name)) }
+        candidates.push(path.join(dir, 'node_modules', name))
+        const parent = path.dirname(dir)
+        if (parent === dir) { break }
+        dir = parent
+      }
+      candidates.push(path.join(runtimeModules, name))
+      for (const c of candidates) {
+        if (fs.existsSync(path.join(c, 'package.json'))) { return c }
+      }
+      return null
+    }
+    const copyPackage = (name: string, pkgDir: string) => {
+      if (copied.has(name)) { return }
+      copied.add(name)
+      const destDir = path.join(outNodeModules, name)
+      // 生成先の node_modules がコピー元と同じ場所の場合(プロジェクトへ
+      // インストールされたランタイムで、その場へ生成する場合)はコピー不要 #1865
+      if (path.resolve(pkgDir) === path.resolve(destDir)) { return }
+      fse.copySync(pkgDir, destDir)
+      // 依存パッケージを再帰的にコピー
+      let json: any = {}
+      try {
+        json = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf-8'))
+      } catch { return }
+      // 必須の依存は見つからなければ警告するが、任意(optional)の依存は
+      // プラットフォーム別パッケージ等で未導入が正常なため、静かに飛ばす
+      const depGroups: { names: string[], warn: boolean }[] = [
+        { names: Object.keys(json.dependencies || {}), warn: true },
+        { names: Object.keys(json.optionalDependencies || {}), warn: false }
+      ]
+      for (const group of depGroups) {
+        for (const dep of group.names) {
+          if (skipPackages.has(dep) || copied.has(dep)) { continue }
+          const depDir = findPackage(dep, pkgDir)
+          if (depDir === null) {
+            if (group.warn) { console.warn(`[警告] 依存パッケージ ${dep} が見つからないため同梱できません`) }
+            continue
+          }
+          copyPackage(dep, depDir)
+        }
+      }
+    }
+    for (const p of plugins) {
+      if (p.pkgName !== '') {
+        copyPackage(p.pkgName, p.pkgRoot)
+      } else {
+        const destDir = path.join(outDir, 'nako3runtime', 'plugins')
+        fse.ensureDirSync(destDir)
+        fse.copySync(p.filePath, path.join(destDir, p.destFile))
+      }
+    }
+  }
+
+  /**
    * コンパイルモードの場合
    */
   async nakoCompile(opt: any, src: string, isTest: boolean) {
     // 依存ライブラリなどを読み込む
     await this.loadDependencies(src, this.filename, '')
+    const outDir = path.dirname(opt.output)
+    // 外部JSプラグインを同梱対象として集める #1865
+    const externalPlugins = this.collectExternalPlugins()
     // JSにコンパイル
     const genOpt = new NakoGenOptions(
       isTest,
-      ['plugin_js.mjs', 'plugin_node.mjs'],
+      ['plugin_js.mjs', 'plugin_node.mjs', ...externalPlugins.map(p => p.importEntry)],
       'self.__setSysVar(\'ナデシコ種類\', \'cnako3\');'
     )
     const jscode = this.compileStandalone(src, this.filename, genOpt)
     console.log(opt.output)
     fs.writeFileSync(opt.output, jscode, 'utf-8')
+
+    // 外部JSプラグインを生成先へコピー #1865
+    this.copyExternalPlugins(externalPlugins, outDir)
 
     // 実行に必要なファイルをコピー
     const nakoRuntime = __dirname
