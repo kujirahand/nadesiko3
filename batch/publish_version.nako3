@@ -22,6 +22,7 @@ define('NAKO_DEFAULT_VERSION', '{VER}');
   "/konawiki2/kona-engine/plugins/nako_version.inc.php",
   "/konawiki3/kona3engine/plugins/nako3/nako_version.inc.php"
 ]
+失敗一覧=[]
 ファイル一覧を反復
   パス=DIR_REPO&対象
   確認パス＝（パスからパス抽出）。
@@ -32,15 +33,25 @@ define('NAKO_DEFAULT_VERSION', '{VER}');
   # コピー
   VER_PHPをパスに保存。
   「=== === === ===」を表示;
-  「[OK] {パス}」を表示。
   # コミットする
   MSG="updated nako3 ver."&ナデシコバージョン;
-  CMD=「cd "{確認パス}" && git commit -a -m "{MSG}" && git push」
+  # 変更が無い場合（前回コミット済みでpushだけ失敗した場合など）はコミットを飛ばしてpushを再試行する
+  CMD=「cd "{確認パス}" && (git diff --quiet && git diff --cached --quiet || git commit -a -m "{MSG}") && git push」
   エラー監視
 　　　CMDを起動待機。
+　　　「[OK] {パス}」を表示。
 　エラーならば
-　　　「コミットできません: {確認パス}」を表示。
+　　　「[NG] コミット/プッシュできません: {確認パス}」を表示。
+　　　「{エラーメッセージ}」を表示。
+　　　失敗一覧に対象を配列追加。
 　ここまで。
 ここまで。
-
-
+# ---------------------------------------------------------
+# 結果のまとめ（失敗があれば終了コード1で終わる）
+「=== === === ===」を表示;
+もし、(失敗一覧の要素数)>0ならば
+　　「[ERROR] {失敗一覧の要素数}件の反映に失敗しました: {失敗一覧}」を表示。
+　　「失敗したリポジトリは手動で確認してください。」を表示。
+　　1でプロセス終わる。
+ここまで。
+「[OK] すべてのリポジトリにバージョン{VER}を反映しました。」を表示。
