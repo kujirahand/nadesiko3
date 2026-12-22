@@ -202,7 +202,7 @@ export default {
     fn: function(url: any, _sys: any) {
       const img = new window.Image()
       img.src = url
-      img.crossOrigin = 'Anonymous'
+      img.crossOrigin = 'anonymous'
       return img
     }
   },
@@ -215,7 +215,7 @@ export default {
       return new Promise((resolve, reject) => {
         const img = new window.Image()
         img.src = url
-        img.crossOrigin = 'Anonymous'
+        img.crossOrigin = 'anonymous'
         img.onload = () => { resolve(img) }
         img.onerror = () => {
           reject(new Error(`『画像読待』で読込みエラー。URL=『${url}』`))
@@ -232,7 +232,7 @@ export default {
       sys.resolveCount++
       const img = new window.Image()
       img.src = url
-      img.crossOrigin = 'Anonymous'
+      img.crossOrigin = 'anonymous'
       img.onload = () => {
         sys.__setSysVar('対象', img)
         sys.resolve()
@@ -254,7 +254,7 @@ export default {
       // 画像を読む
       const img = new window.Image()
       img.src = url
-      img.crossOrigin = 'Anonymous'
+      img.crossOrigin = 'anonymous'
       img.onload = () => {
         sys.__setSysVar('対象', img)
         func(sys)
@@ -286,7 +286,7 @@ export default {
       if (typeof img === 'string') {
         const image = new window.Image()
         image.src = img
-        image.crossOrigin = 'Anonymous'
+        image.crossOrigin = 'anonymous'
         image.onload = () => {
           drawFunc(image, sys.__ctx)
         }
@@ -338,7 +338,7 @@ export default {
       if (typeof img === 'string') {
         const image = new window.Image()
         image.src = img
-        image.crossOrigin = 'Anonymous'
+        image.crossOrigin = 'anonymous'
         image.onload = () => {
           drawFunc(image, sys.__ctx)
         }
