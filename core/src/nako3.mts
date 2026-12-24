@@ -489,19 +489,6 @@ export class NakoCompiler {
     this.codeGenerateor[mode] = obj
   }
 
-  /** (非推奨)
-   * @param code 非同期で実行する
-   * @param fname
-   * @param isReset
-   * @param isTest テストかどうか。stringの場合は1つのテストのみ。
-   * @param [preCode]
-   * @deprecated 代わりにrunAsyncメソッドを使ってください。(core #52)
-   */
-
-  async _run(code: string, fname: string, isReset: boolean, isTest: boolean, preCode = ''): Promise<NakoGlobal> {
-    return this.runner.run(code, fname, isReset, isTest, preCode)
-  }
-
   /**
    * 各プラグインをリセットする
    * (実体は nako_runner.mts の NakoRunner.clearPlugins)
@@ -666,14 +653,6 @@ export class NakoCompiler {
     return this.pluginManager.getFunc(key)
   }
 
-  /** 同期的になでしこのプログラムcodeを実行する
-   * (実体は nako_runner.mts の NakoRunner.runEx)
-   * @deprecated 代わりにrunAsyncメソッドを使ってください。(core #52)
-   */
-  private _runEx(code: string, filename: string, opts: CompilerOptions, preCode = '', nakoGlobal: NakoGlobal|undefined = undefined): NakoGlobal {
-    return this.runner.runEx(code, filename, opts, preCode, nakoGlobal)
-  }
-
   /** (非推奨) 同期的になでしこのプログラムcodeを実行する
    * @param code
    * @param fname
@@ -682,7 +661,7 @@ export class NakoCompiler {
    * @deprecated 代わりにrunAsyncメソッドを使ってください。(core #52)
    */
   public runEx(code: string, fname: string, opts: CompilerOptions, preCode = '') {
-    return this._runEx(code, fname, opts, preCode)
+    return this.runner.runEx(code, fname, opts, preCode)
   }
 
   /**
