@@ -5264,6 +5264,196 @@
    "column": 0
   }
  },
+ "代入-複数代入5語": {
+  "type": "block",
+  "blocks": [
+   {
+    "type": "def_local_varlist",
+    "names": [
+     {
+      "type": "word",
+      "value": "main__A",
+      "josi": "",
+      "indent": 0,
+      "line": 0,
+      "column": 0,
+      "file": "main.nako3",
+      "preprocessedCodeOffset": 0,
+      "preprocessedCodeLength": 1,
+      "startOffset": 0,
+      "endOffset": 1,
+      "rawJosi": ""
+     },
+     {
+      "type": "word",
+      "value": "main__B",
+      "josi": "",
+      "indent": 0,
+      "line": 0,
+      "column": 2,
+      "file": "main.nako3",
+      "preprocessedCodeOffset": 2,
+      "preprocessedCodeLength": 1,
+      "startOffset": 2,
+      "endOffset": 3,
+      "rawJosi": ""
+     },
+     {
+      "type": "word",
+      "value": "main__C",
+      "josi": "",
+      "indent": 0,
+      "line": 0,
+      "column": 4,
+      "file": "main.nako3",
+      "preprocessedCodeOffset": 4,
+      "preprocessedCodeLength": 1,
+      "startOffset": 4,
+      "endOffset": 5,
+      "rawJosi": ""
+     },
+     {
+      "type": "word",
+      "value": "main__D",
+      "josi": "",
+      "indent": 0,
+      "line": 0,
+      "column": 6,
+      "file": "main.nako3",
+      "preprocessedCodeOffset": 6,
+      "preprocessedCodeLength": 1,
+      "startOffset": 6,
+      "endOffset": 7,
+      "rawJosi": ""
+     },
+     {
+      "type": "word",
+      "value": "main__E",
+      "josi": "",
+      "indent": 0,
+      "line": 0,
+      "column": 8,
+      "file": "main.nako3",
+      "preprocessedCodeOffset": 8,
+      "preprocessedCodeLength": 1,
+      "startOffset": 8,
+      "endOffset": 9,
+      "rawJosi": ""
+     }
+    ],
+    "vartype": "変数",
+    "blocks": [
+     {
+      "type": "json_array",
+      "blocks": [
+       {
+        "type": "number",
+        "value": 1,
+        "josi": "",
+        "startOffset": 11,
+        "endOffset": 12,
+        "file": "main.nako3",
+        "line": 0,
+        "column": 11
+       },
+       {
+        "type": "number",
+        "value": 2,
+        "josi": "",
+        "startOffset": 13,
+        "endOffset": 14,
+        "file": "main.nako3",
+        "line": 0,
+        "column": 13
+       },
+       {
+        "type": "number",
+        "value": 3,
+        "josi": "",
+        "startOffset": 15,
+        "endOffset": 16,
+        "file": "main.nako3",
+        "line": 0,
+        "column": 15
+       },
+       {
+        "type": "number",
+        "value": 4,
+        "josi": "",
+        "startOffset": 17,
+        "endOffset": 18,
+        "file": "main.nako3",
+        "line": 0,
+        "column": 17
+       },
+       {
+        "type": "number",
+        "value": 5,
+        "josi": "",
+        "startOffset": 19,
+        "endOffset": 20,
+        "file": "main.nako3",
+        "line": 0,
+        "column": 19
+       }
+      ],
+      "josi": "",
+      "startOffset": 10,
+      "endOffset": 11,
+      "file": "main.nako3",
+      "line": 0,
+      "column": 10,
+      "end": {
+       "startOffset": 21,
+       "endOffset": 22,
+       "file": "main.nako3",
+       "line": 1,
+       "column": 0
+      }
+     }
+    ],
+    "startOffset": 0,
+    "endOffset": 1,
+    "file": "main.nako3",
+    "line": 0,
+    "column": 0,
+    "end": {
+     "startOffset": 21,
+     "endOffset": 22,
+     "file": "main.nako3",
+     "line": 1,
+     "column": 0
+    }
+   },
+   {
+    "type": "eol",
+    "comment": "",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   },
+   {
+    "type": "eol",
+    "comment": "---",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   }
+  ],
+  "josi": "",
+  "startOffset": 0,
+  "endOffset": 1,
+  "file": "main.nako3",
+  "line": 0,
+  "column": 0,
+  "end": {
+   "startOffset": 21,
+   "endOffset": 22,
+   "file": "main.nako3",
+   "line": 1,
+   "column": 0
+  }
+ },
  "代入-増やす": {
   "type": "block",
   "blocks": [
