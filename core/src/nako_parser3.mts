@@ -1774,6 +1774,27 @@ export class NakoParser extends NakoParserBase {
   // 代入・変数定義と配列要素への代入
   // ---------------------------------------------------------------------------
 
+  /**
+   * yLet の配列要素への代入 let_array のASTを組み立てる (#2739)
+   * @param resolved getAssignmentVarName で解決した代入先
+   * @param target normalizeArrayAssignmentTarget で正規化した代入先
+   * @param astValue 代入する値
+   * @param map 代入文の開始位置
+   * @param withKeepObject checkInitKeepObject をASTに含めるかどうか
+   */
+  private makeLetArray(resolved: Ast, target: Ast, astValue: Ast, map: SourceMap, withKeepObject: boolean): AstLetArray {
+    return {
+      type: 'let_array',
+      name: (resolved.name as AstStrValue).value,
+      blocks: [astValue, ...(resolved.index || [])],
+      josi: '',
+      checkInit: target.checkInit,
+      ...(withKeepObject ? { checkInitKeepObject: target.checkInitKeepObject } : {}), // (#2697)
+      ...map,
+      end: this.peekSourceMap()
+    } as AstLetArray
+  }
+
   /** @returns {Ast | null} */
   yLet(): AstBlocks | null {
     const map = this.peekSourceMap()
@@ -1787,15 +1808,7 @@ export class NakoParser extends NakoParserBase {
         if (!astValue) { throw NakoSyntaxError.fromNode('配列への代入文で値がありません。', map) }
         const resolved = this.getAssignmentVarName(target)
         if (this.check('comma')) { this.get() }
-        return {
-          type: 'let_array',
-          name: (resolved.name as AstStrValue).value,
-          blocks: [astValue, ...(resolved.index || [])],
-          josi: '',
-          checkInit: target.checkInit,
-          ...map,
-          end: this.peekSourceMap()
-        } as AstLetArray
+        return this.makeLetArray(resolved, target, astValue, map, false)
       }
       throw NakoSyntaxError.fromNode('括弧付きの代入先は、変数を起点とする配列要素で指定してください。', map)
     }
@@ -1871,16 +1884,7 @@ export class NakoParser extends NakoParserBase {
         if (!astValue) { throw NakoSyntaxError.fromNode('配列への代入文で値がありません。', map) }
         const resolved = this.getAssignmentVarName(target)
         if (this.check('comma')) { this.get() } // skip comma (ex) name1=val1, name2=val2
-        return {
-          type: 'let_array',
-          name: (resolved.name as AstStrValue).value,
-          blocks: [astValue, ...(resolved.index || [])],
-          josi: '',
-          checkInit: target.checkInit,
-          checkInitKeepObject: target.checkInitKeepObject, // (#2697)
-          ...map,
-          end: this.peekSourceMap()
-        } as AstLetArray
+        return this.makeLetArray(resolved, target, astValue, map, true)
       }
       this.index = tmpIndex // 代入文でなければ巻き戻す
     }
