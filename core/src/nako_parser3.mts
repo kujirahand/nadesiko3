@@ -2002,61 +2002,25 @@ export class NakoParser extends NakoParserBase {
 
     // 複数変数への代入 #563
     if (this.check2(['word', 'comma', 'word'])) {
-      // 2 word
-      if (this.accept(['word', 'comma', 'word', 'eq'])) {
-        let names = [this.y[0], this.y[2]]
-        names = this.createVarList(names, false, this.isExportDefault)
-        const astValue = this.yCalc() || this.yNop()
-        return {
-          type: 'def_local_varlist',
-          names,
-          vartype: '変数',
-          blocks: [astValue],
-          ...map,
-          end: this.peekSourceMap()
-        } as AstDefVarList
-      }
-      // 3 word
-      if (this.accept(['word', 'comma', 'word', 'comma', 'word', 'eq'])) {
-        let names = [this.y[0], this.y[2], this.y[4]]
-        names = this.createVarList(names, false, this.isExportDefault)
-        const astValue = this.yCalc() || this.yNop()
-        return {
-          type: 'def_local_varlist',
-          names,
-          vartype: '変数',
-          blocks: [astValue],
-          ...map,
-          end: this.peekSourceMap()
-        } as AstDefVarList
-      }
-      // 4 word
-      if (this.accept(['word', 'comma', 'word', 'comma', 'word', 'comma', 'word', 'eq'])) {
-        let names = [this.y[0], this.y[2], this.y[4], this.y[6]]
-        names = this.createVarList(names, false, this.isExportDefault)
-        const astValue = this.yCalc() || this.yNop()
-        return {
-          type: 'def_local_varlist',
-          names,
-          vartype: '変数',
-          blocks: [astValue],
-          ...map,
-          end: this.peekSourceMap()
-        } as AstDefVarList
-      }
-      // 5 word
-      if (this.accept(['word', 'comma', 'word', 'comma', 'word', 'comma', 'word', 'comma', 'word', 'eq'])) {
-        let names = [this.y[0], this.y[2], this.y[4], this.y[6], this.y[8]]
-        names = this.createVarList(names, false, this.isExportDefault)
-        const astValue = this.yCalc() || this.yNop()
-        return {
-          type: 'def_local_varlist',
-          names,
-          vartype: '変数',
-          blocks: [astValue],
-          ...map,
-          end: this.peekSourceMap()
-        } as AstDefVarList
+      // 2語〜5語を順に試す（『A,B,C=...』の形式）
+      for (let count = 2; count <= 5; count++) {
+        const pattern = ['word']
+        for (let i = 1; i < count; i++) { pattern.push('comma', 'word') }
+        pattern.push('eq')
+        if (this.accept(pattern)) {
+          let names: Token[] = []
+          for (let i = 0; i < count; i++) { names.push(this.y[i * 2]) }
+          names = this.createVarList(names, false, this.isExportDefault)
+          const astValue = this.yCalc() || this.yNop()
+          return {
+            type: 'def_local_varlist',
+            names,
+            vartype: '変数',
+            blocks: [astValue],
+            ...map,
+            end: this.peekSourceMap()
+          } as AstDefVarList
+        }
       }
     }
     return null
