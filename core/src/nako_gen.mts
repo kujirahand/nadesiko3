@@ -503,9 +503,6 @@ export class NakoGen {
   registerFunction(ast: Ast) {
     if (ast.type !== 'block') { throw NakoSyntaxError.fromNode('構文解析に失敗しています。構文は必ずblockが先頭になります', ast) }
 
-    /** 関数一覧 */
-    const funcList: {name: string; node:Ast}[] = []
-
     // なでしこ関数を定義して this.nako_func[name] に定義する
     const registFunc = (t: AstDefFunc) => {
       // (t.type == 'def_func') はチェック済み
@@ -525,7 +522,6 @@ export class NakoGen {
         asyncFn: !!t.asyncFn,
         isExport: t.isExport
       })
-      funcList.push({ name, node: t })
     }
     const registFuncs = (ast: Ast) => {
       // blocksプロパティを持っているか？
@@ -635,8 +631,6 @@ export class NakoGen {
       }
       return code
     }
-    if (node === null) { return 'null' }
-    if (node === undefined) { return 'undefined' }
     if (typeof (node) !== 'object') { return '' + String(node) }
     // switch
     switch (node.type) {
@@ -1050,8 +1044,6 @@ export class NakoGen {
   convDefFuncCommon(node: AstDefFunc, name: string): string {
     // 定義中の関数名を記録
     this.defFuncName = name
-    // 変数をJS変数に展開するかどうか (TODO)
-    const isExtractJS = false
     // パフォーマンスモニタ:ユーザ関数のinjectの定義
     let performanceMonitorInjectAtStart = ''
     let performanceMonitorInjectAtEnd = ''
@@ -1078,11 +1070,7 @@ export class NakoGen {
     }
     this.functionContextStack.push(funcContext)
     // JSの引数と引数をバインド
-    if (isExtractJS) {
-      variableDeclarations += indent + 'var 引数 = arguments;\n'
-    } else {
-      variableDeclarations += indent + '__self.__vars.set(\'引数\', arguments);\n'
-    }
+    variableDeclarations += indent + '__self.__vars.set(\'引数\', arguments);\n'
 
     // ローカル変数を生成 (再帰関数呼び出しで引数の値が壊れる問題があるので修正 #1663 / タイミングによって壊れるので修理 #1758)
     // 呼び出しごとのローカル変数を登録し、関数を抜ける時に有効な呼び出し元へ戻す。
@@ -1097,8 +1085,6 @@ export class NakoGen {
     popStack += indent + '__nako_scope_leave(__localvars);\n'
     popStack += '}\n'
 
-    // 宣言済みの名前を保存
-    const varsDeclared = Array.from(this.varsSet.names.values())
     let code = ''
     // 引数をローカル変数に設定
     const meta: FuncListItem|undefined = node.meta
@@ -1169,23 +1155,6 @@ export class NakoGen {
     }
     // 関数の末尾に、ローカル変数をPOP
 
-    // 関数内で定義されたローカル変数の宣言
-    if (isExtractJS) {
-      for (const name of Array.from(this.varsSet.names.values())) {
-        if (!varsDeclared.includes(name)) {
-          if (NakoGen.isValidIdentifier(name)) {
-            variableDeclarations += `  var ${name};\n`
-          }
-        }
-      }
-      if (this.speedMode.invalidSore === 0) {
-        if (NakoGen.isValidIdentifier('それ')) {
-          variableDeclarations += '  var それ = \'\';\n'
-        } else {
-          variableDeclarations += `  ${this.varname_get('それ')} = '';`
-        }
-      }
-    }
     // usedAsyncFnの値に応じて関数定義の方法を変更
     const tof = (this.usedAsyncFn) ? topOfFunctionAsync : topOfFunction
     // 関数コード全体を構築
