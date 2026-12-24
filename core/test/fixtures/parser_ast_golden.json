@@ -4678,6 +4678,254 @@
    "column": 0
   }
  },
+ "代入-とは変数公開": {
+  "type": "block",
+  "blocks": [
+   {
+    "type": "def_local_var",
+    "name": "main__A",
+    "vartype": "変数",
+    "isExport": true,
+    "blocks": [
+     {
+      "type": "number",
+      "value": 1,
+      "josi": "",
+      "startOffset": 10,
+      "endOffset": 11,
+      "file": "main.nako3",
+      "line": 0,
+      "column": 10
+     }
+    ],
+    "startOffset": 0,
+    "endOffset": 1,
+    "file": "main.nako3",
+    "line": 0,
+    "column": 0,
+    "end": {
+     "startOffset": 11,
+     "endOffset": 12,
+     "file": "main.nako3",
+     "line": 1,
+     "column": 0
+    }
+   },
+   {
+    "type": "eol",
+    "comment": "",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   },
+   {
+    "type": "eol",
+    "comment": "---",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   }
+  ],
+  "josi": "",
+  "startOffset": 0,
+  "endOffset": 1,
+  "file": "main.nako3",
+  "line": 0,
+  "column": 0,
+  "end": {
+   "startOffset": 11,
+   "endOffset": 12,
+   "file": "main.nako3",
+   "line": 1,
+   "column": 0
+  }
+ },
+ "代入-とは変数非公開": {
+  "type": "block",
+  "blocks": [
+   {
+    "type": "def_local_var",
+    "name": "main__A",
+    "vartype": "変数",
+    "isExport": false,
+    "blocks": [
+     {
+      "type": "number",
+      "value": 1,
+      "josi": "",
+      "startOffset": 11,
+      "endOffset": 12,
+      "file": "main.nako3",
+      "line": 0,
+      "column": 11
+     }
+    ],
+    "startOffset": 0,
+    "endOffset": 1,
+    "file": "main.nako3",
+    "line": 0,
+    "column": 0,
+    "end": {
+     "startOffset": 12,
+     "endOffset": 13,
+     "file": "main.nako3",
+     "line": 1,
+     "column": 0
+    }
+   },
+   {
+    "type": "eol",
+    "comment": "",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   },
+   {
+    "type": "eol",
+    "comment": "---",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   }
+  ],
+  "josi": "",
+  "startOffset": 0,
+  "endOffset": 1,
+  "file": "main.nako3",
+  "line": 0,
+  "column": 0,
+  "end": {
+   "startOffset": 12,
+   "endOffset": 13,
+   "file": "main.nako3",
+   "line": 1,
+   "column": 0
+  }
+ },
+ "代入-変数宣言公開": {
+  "type": "block",
+  "blocks": [
+   {
+    "type": "def_local_var",
+    "name": "main__A",
+    "vartype": "変数",
+    "isExport": true,
+    "blocks": [
+     {
+      "type": "number",
+      "value": 1,
+      "josi": "",
+      "startOffset": 9,
+      "endOffset": 10,
+      "file": "main.nako3",
+      "line": 0,
+      "column": 9
+     }
+    ],
+    "startOffset": 0,
+    "endOffset": 2,
+    "file": "main.nako3",
+    "line": 0,
+    "column": 0,
+    "end": {
+     "startOffset": 10,
+     "endOffset": 11,
+     "file": "main.nako3",
+     "line": 1,
+     "column": 0
+    }
+   },
+   {
+    "type": "eol",
+    "comment": "",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   },
+   {
+    "type": "eol",
+    "comment": "---",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   }
+  ],
+  "josi": "",
+  "startOffset": 0,
+  "endOffset": 2,
+  "file": "main.nako3",
+  "line": 0,
+  "column": 0,
+  "end": {
+   "startOffset": 10,
+   "endOffset": 11,
+   "file": "main.nako3",
+   "line": 1,
+   "column": 0
+  }
+ },
+ "代入-定数宣言エクスポート": {
+  "type": "block",
+  "blocks": [
+   {
+    "type": "def_local_var",
+    "name": "main__A",
+    "vartype": "定数",
+    "isExport": true,
+    "blocks": [
+     {
+      "type": "number",
+      "value": 1,
+      "josi": "",
+      "startOffset": 13,
+      "endOffset": 14,
+      "file": "main.nako3",
+      "line": 0,
+      "column": 13
+     }
+    ],
+    "startOffset": 0,
+    "endOffset": 2,
+    "file": "main.nako3",
+    "line": 0,
+    "column": 0,
+    "end": {
+     "startOffset": 14,
+     "endOffset": 15,
+     "file": "main.nako3",
+     "line": 1,
+     "column": 0
+    }
+   },
+   {
+    "type": "eol",
+    "comment": "",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   },
+   {
+    "type": "eol",
+    "comment": "---",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   }
+  ],
+  "josi": "",
+  "startOffset": 0,
+  "endOffset": 2,
+  "file": "main.nako3",
+  "line": 0,
+  "column": 0,
+  "end": {
+   "startOffset": 14,
+   "endOffset": 15,
+   "file": "main.nako3",
+   "line": 1,
+   "column": 0
+  }
+ },
  "代入-複数変数": {
   "type": "block",
   "blocks": [
@@ -4706,6 +4954,116 @@
      }
     ],
     "vartype": "変数",
+    "blocks": [
+     {
+      "type": "json_array",
+      "blocks": [
+       {
+        "type": "number",
+        "value": 1,
+        "josi": "",
+        "startOffset": 10,
+        "endOffset": 11,
+        "file": "main.nako3",
+        "line": 0,
+        "column": 10
+       },
+       {
+        "type": "number",
+        "value": 2,
+        "josi": "",
+        "startOffset": 12,
+        "endOffset": 13,
+        "file": "main.nako3",
+        "line": 0,
+        "column": 12
+       }
+      ],
+      "josi": "",
+      "startOffset": 9,
+      "endOffset": 10,
+      "file": "main.nako3",
+      "line": 0,
+      "column": 9,
+      "end": {
+       "startOffset": 14,
+       "endOffset": 15,
+       "file": "main.nako3",
+       "line": 1,
+       "column": 0
+      }
+     }
+    ],
+    "startOffset": 0,
+    "endOffset": 2,
+    "file": "main.nako3",
+    "line": 0,
+    "column": 0,
+    "end": {
+     "startOffset": 14,
+     "endOffset": 15,
+     "file": "main.nako3",
+     "line": 1,
+     "column": 0
+    }
+   },
+   {
+    "type": "eol",
+    "comment": "",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   },
+   {
+    "type": "eol",
+    "comment": "---",
+    "line": 1,
+    "column": 0,
+    "file": "main.nako3"
+   }
+  ],
+  "josi": "",
+  "startOffset": 0,
+  "endOffset": 2,
+  "file": "main.nako3",
+  "line": 0,
+  "column": 0,
+  "end": {
+   "startOffset": 14,
+   "endOffset": 15,
+   "file": "main.nako3",
+   "line": 1,
+   "column": 0
+  }
+ },
+ "代入-複数定数": {
+  "type": "block",
+  "blocks": [
+   {
+    "type": "def_local_varlist",
+    "names": [
+     {
+      "type": "word",
+      "value": "main__A",
+      "josi": "",
+      "startOffset": 4,
+      "endOffset": 5,
+      "file": "main.nako3",
+      "line": 0,
+      "column": 4
+     },
+     {
+      "type": "word",
+      "value": "main__B",
+      "josi": "",
+      "startOffset": 6,
+      "endOffset": 7,
+      "file": "main.nako3",
+      "line": 0,
+      "column": 6
+     }
+    ],
+    "vartype": "定数",
     "blocks": [
      {
       "type": "json_array",
