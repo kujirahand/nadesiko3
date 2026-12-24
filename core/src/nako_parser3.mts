@@ -2044,8 +2044,7 @@ export class NakoParser extends NakoParserBase {
         if (attrNode === null) {
           throw NakoSyntaxError.fromNode('ローカル変数『' + String(wordToken.value) + '』の定義エラー', wordToken)
         }
-        const attr = attrNode.value
-        if (attr === '公開') { isExport = true } else if (attr === '非公開') { isExport = false } else if (attr === 'エクスポート') { isExport = true } else { this.logger.warn(`不明な変数属性『${attr}』が指定されています。`) }
+        isExport = this.parseVarAttrExport(attrNode.value, '変数')
         this.get()
       }
       const word = this.createVar(wordToken, vtype.type === '定数', isExport)
@@ -2056,15 +2055,7 @@ export class NakoParser extends NakoParserBase {
         value = this.yCalc() || value
       }
       if (this.check('comma')) { this.get() } // skip comma (ex) name1=val1, name2=val2
-      return {
-        type: 'def_local_var',
-        name: (word as AstStrValue).value,
-        vartype: vtype.type,
-        isExport,
-        blocks: [value],
-        ...map,
-        end: this.peekSourceMap()
-      } as AstDefVar
+      return this.makeDefLocalVar(word, vtype.type, value, map, isExport)
     }
     // ローカル変数定義（その２）
     if (this.accept(['変数', 'word'])) {
@@ -2074,46 +2065,22 @@ export class NakoParser extends NakoParserBase {
       if (this.accept(['変数', 'word', 'eq', this.yCalc])) {
         const word = this.createVar(this.y[1], false, this.isExportDefault)
         const astValue = this.y[3] || this.yNop()
-        return {
-          type: 'def_local_var',
-          name: (word as AstStrValue).value,
-          vartype: '変数',
-          blocks: [astValue],
-          ...map,
-          end: this.peekSourceMap()
-        } as AstDefVar
+        return this.makeDefLocalVar(word, '変数', astValue, map)
       }
 
       // 変数の宣言および初期化2
       if (this.accept(['変数', 'word', '{', 'word', '}', 'eq', this.yCalc])) {
-        let isExport: boolean = this.isExportDefault
-        const attr = this.y[3].value
-        if (attr === '公開') { isExport = true } else if (attr === '非公開') { isExport = false } else if (attr === 'エクスポート') { isExport = true } else { this.logger.warn(`不明な変数属性『${attr}』が指定されています。`) }
+        const isExport = this.parseVarAttrExport(this.y[3].value, '変数')
         const word = this.createVar(this.y[1], false, isExport)
         const astValue = this.y[6] || this.yNop()
-        return {
-          type: 'def_local_var',
-          name: (word as AstStrValue).value,
-          vartype: '変数',
-          isExport,
-          blocks: [astValue],
-          ...map,
-          end: this.peekSourceMap()
-        } as AstDefVar
+        return this.makeDefLocalVar(word, '変数', astValue, map, isExport)
       }
 
       // 変数宣言のみの場合
       {
         this.index += 2 // 変数 word を読んだとする
         const word = this.createVar(wordVar, false, this.isExportDefault)
-        return {
-          type: 'def_local_var',
-          name: (word as AstStrValue).value,
-          vartype: '変数',
-          blocks: [this.yNop()],
-          ...map,
-          end: this.peekSourceMap()
-        } as AstDefVar
+        return this.makeDefLocalVar(word, '変数', this.yNop(), map)
       }
     }
 
@@ -2121,46 +2088,21 @@ export class NakoParser extends NakoParserBase {
       const constName = this.y[1]
       const word = this.createVar(constName, true, this.isExportDefault)
       const astValue = this.yCalc() || this.yNop()
-      return {
-        type: 'def_local_var',
-        name: (word as AstStrValue).value,
-        vartype: '定数',
-        blocks: [astValue],
-        ...map,
-        end: this.peekSourceMap()
-      } as AstDefVar
+      return this.makeDefLocalVar(word, '定数', astValue, map)
     }
 
     if (this.accept(['定数', 'word', '{', 'word', '}', 'eq'])) {
-      let isExport : boolean = this.isExportDefault
-      const attr = this.y[3].value
-      if (attr === '公開') { isExport = true } else if (attr === '非公開') { isExport = false } else if (attr === 'エクスポート') { isExport = true } else { this.logger.warn(`不明な定数属性『${attr}』が指定されています。`) }
+      const isExport = this.parseVarAttrExport(this.y[3].value, '定数')
       const word = this.createVar(this.y[1], true, isExport)
       const astValue = this.yCalc() || this.yNop()
-      return {
-        type: 'def_local_var',
-        name: (word as AstStrValue).value,
-        vartype: '定数',
-        isExport,
-        blocks: [astValue],
-        ...map,
-        end: this.peekSourceMap()
-      } as AstDefVar
+      return this.makeDefLocalVar(word, '定数', astValue, map, isExport)
     }
 
     // 複数定数への代入 #563
     if (this.accept(['定数', this.yJSONArray, 'eq'])) {
       const names = this.y[1]
       // check array
-      if (names && names.blocks instanceof Array) {
-        for (const i in names.blocks) {
-          if (names.blocks[i].type !== 'word') {
-            throw NakoSyntaxError.fromNode(`複数定数の代入文${Number(i) + 1}番目でエラー。『定数[A,B,C]=[1,2,3]』の書式で記述してください。`, this.y[0])
-          }
-        }
-      } else {
-        throw NakoSyntaxError.fromNode('複数定数の代入文でエラー。『定数[A,B,C]=[1,2,3]』の書式で記述してください。', this.y[0])
-      }
+      this.checkVarListNames(names, this.y[0], '定数', '。')
       const namesAst = this._tokensToNodes(this.createVarList(names.blocks, true, this.isExportDefault))
       const astValue = this.yCalc() || this.yNop()
       return {
@@ -2176,15 +2118,7 @@ export class NakoParser extends NakoParserBase {
     if (this.accept(['変数', this.yJSONArray, 'eq'])) {
       const names: AstBlocks = this.y[1]
       // check array
-      if (names && names.blocks instanceof Array) {
-        names.blocks.forEach((block, index) => {
-          if (block.type !== 'word') {
-            throw NakoSyntaxError.fromNode(`複数変数の代入文${String(index + 1)}番目でエラー『変数[A,B,C]=[1,2,3]』の書式で記述してください。`, this.y[0])
-          }
-        })
-      } else {
-        throw NakoSyntaxError.fromNode('複数変数の代入文でエラー。『変数[A,B,C]=[1,2,3]』の書式で記述してください。', this.y[0])
-      }
+      this.checkVarListNames(names, this.y[0], '変数', '')
       const namesAst = this._tokensToNodes(this.createVarList(names.blocks as Token[], false, this.isExportDefault))
       const astValue = this.yCalc() || this.yNop()
       return {
@@ -2257,6 +2191,53 @@ export class NakoParser extends NakoParserBase {
       }
     }
     return null
+  }
+
+  /**
+   * 変数・定数の属性『公開』『非公開』『エクスポート』から isExport を決める (#2739)
+   * @param attr 属性の文字列
+   * @param kind 警告文に使う名詞（変数 or 定数）
+   * @returns isExport（不明な属性なら this.isExportDefault のまま）
+   */
+  private parseVarAttrExport(attr: Token['value'], kind: '変数' | '定数'): boolean {
+    let isExport: boolean = this.isExportDefault
+    if (attr === '公開') { isExport = true } else if (attr === '非公開') { isExport = false } else if (attr === 'エクスポート') { isExport = true } else { this.logger.warn(`不明な${kind}属性『${attr}』が指定されています。`) }
+    return isExport
+  }
+
+  /**
+   * ローカル変数定義 def_local_var のASTを組み立てる (#2739)
+   * isExport は引数として渡された場合だけASTに含める
+   */
+  private makeDefLocalVar(word: Token | Ast, vartype: string, value: Ast, map: SourceMap, isExport?: boolean): AstDefVar {
+    return {
+      type: 'def_local_var',
+      name: (word as AstStrValue).value,
+      vartype,
+      ...(isExport === undefined ? {} : { isExport }),
+      blocks: [value],
+      ...map,
+      end: this.peekSourceMap()
+    } as AstDefVar
+  }
+
+  /**
+   * 複数変数・定数への代入『変数[A,B,C]=...』の名前リストを検査する (#563)
+   * @param names 名前の配列
+   * @param errNode エラー位置のノード
+   * @param kind 変数 or 定数
+   * @param itemSep 要素エラーで「エラー」の直後に付ける文字（定数は『。』、変数は空文字）
+   */
+  private checkVarListNames(names: AstBlocks | null, errNode: Token | Ast, kind: '変数' | '定数', itemSep: string): void {
+    if (names && names.blocks instanceof Array) {
+      names.blocks.forEach((block, index) => {
+        if (block.type !== 'word') {
+          throw NakoSyntaxError.fromNode(`複数${kind}の代入文${String(index + 1)}番目でエラー${itemSep}『${kind}[A,B,C]=[1,2,3]』の書式で記述してください。`, errNode)
+        }
+      })
+    } else {
+      throw NakoSyntaxError.fromNode(`複数${kind}の代入文でエラー。『${kind}[A,B,C]=[1,2,3]』の書式で記述してください。`, errNode)
+    }
   }
 
   /**
