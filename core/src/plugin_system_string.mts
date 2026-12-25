@@ -52,7 +52,6 @@ export default {
     pure: true,
     fn: function(s: string, a: string): number {
       // Unicodeのサロゲートペアを考慮して、文字列を検索 #1954 を参照
-      // return String(s).indexOf(a) + 1 // サロゲートペアを無視した場合
       const strArray = Array.from(s)
       const searchArray = Array.from(a)
       for (let i = 0; i < strArray.length; i++) {
@@ -122,7 +121,6 @@ export default {
     pure: true,
     fn: function(s: string, a: number, b: string): number {
       // サロゲートペアを考慮して文字列を検索する
-      // return String(s).indexOf(b, a - 1) + 1
       if (a <= 0) { a = 1 }
       const strArray = Array.from(s)
       const searchArray = Array.from(b)
@@ -258,7 +256,6 @@ export default {
     josi: [['の', 'で'], ['だけ', '']],
     pure: true,
     fn: function(s: string, cnt: number): string {
-      // return (String(s).substring(0, cnt))
       // サロゲートペアを考慮
       const strArray = Array.from(s)
       return strArray.slice(0, cnt).join('')
@@ -277,7 +274,6 @@ export default {
     josi: [['の', 'で'], ['だけ', '']],
     pure: true,
     fn: function(s: string, cnt: number): string {
-      // return (s.substring(s.length - cnt, s.length))
       // サロゲートペアを考慮
       const strArray = Array.from(s)
       let index = strArray.length - cnt

@@ -176,7 +176,6 @@ export class NakoParser extends NakoParserBase {
     if (this.accept(['not', 'モジュール公開既定値', 'eq', 'string'])) { return this.yExportDefault(this.y[3].value) }
     if (this.accept(['not', '厳チェック'])) { return this.ySetMode('厳しくチェック') } // (#1698)
     // (memo) 現状「取込」はプリプロセス段階(NakoCompiler.listRequireStatements)で処理される
-    // if (this.accept(['require', 'string', '取込'])) { return this.yRequire() }
     // <廃止された構文>
     if (this.check('逐次実行')) { return this.yTikuji() } // 廃止 #1611
     if (this.accept(['not', '非同期モード'])) { return this.yASyncMode() }
@@ -452,7 +451,6 @@ export class NakoParser extends NakoParserBase {
       throw NakoSyntaxError.fromNode(
         '「もし」文の条件式に間違いがあります。' + this.nodeToStr(this.peek(), { depth: 1 }, false), map)
     }
-    // console.log('@@yIFCond=', a)
     // チェック : Aならば
     if (a.josi === 'ならば') { return a }
     if (a.josi === 'でなければ') {

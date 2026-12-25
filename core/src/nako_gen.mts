@@ -305,7 +305,6 @@ export class NakoGen {
       debugCode += 'if (__v0.get(\'__forceClose\')) { return -1 };'
     }
     // 例: __v0.set('__line', 'l1:main.nako3')
-    // return `__v0.set('__line', ${lineDataJSON});` + debugCode
     return `__line(${lineDataJSON});` + debugCode
   }
 

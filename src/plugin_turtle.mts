@@ -66,7 +66,6 @@ class NakoTurtle {
       this.f_update = true
       this.canvas.style.position = 'absolute'
       document.body.appendChild(this.canvas)
-      // console.log('createTurtle::this.turtles=', this)
       callback(this)
     }
     this.img.onerror = () => {
@@ -115,7 +114,6 @@ class NakoTurtleSystem {
   }
 
   clearAll() {
-    // console.log('カメ全消去 turtles=', this.turtles)
     for (let i = 0; i < this.turtles.length; i++) {
       const tt = this.turtles[i]
       tt.clear()
@@ -198,12 +196,10 @@ class NakoTurtleSystem {
 
   doMacro(tt: NakoTurtle, wait: number) {
     if (!tt.flagLoaded && wait > 0) {
-      // console.log('[TURTLE] waiting ...')
       return true
     }
     const m = tt.mlist.shift()
     const cmd = (m !== undefined) ? m[0] : ''
-    // console.log('@@@doMacro', cmd, m, tt.x, tt.y, ': dir=', tt.dir)
     switch (cmd) {
     case 'xy':
       // 起点を移動する
@@ -264,7 +260,6 @@ class NakoTurtleSystem {
       this.line(tt, tt.x, tt.y, x2, y2)
       tt.x = x2
       tt.y = y2
-      // console.log('@@@fd', m, tt.x, tt.y, ': dir=', tt.dir)
       break
     }
     case 'angle': {
@@ -414,7 +409,6 @@ const PluginTurtle = {
     josi: [],
     pure: true,
     fn: function(sys: NakoSystem) {
-      // console.log('tutle::!クリア')
       sys.tags.turtles.clearAll()
     }
   },

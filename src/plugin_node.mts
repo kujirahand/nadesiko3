@@ -299,9 +299,7 @@ export default {
           fpath = fpath.replace(/%/g, '"^%"')
           fpath = '"' + fpath + '"'
         } else {
-          // console.log('before:', fpath)
           fpath = shellQuote.quote([fpath])
-          // console.log('after:', fpath)
         }
         return fpath
       }

@@ -103,7 +103,6 @@ export function convertDNCL2(tokens: Token[]): Token[] {
         sou.value = '違えば'
         sou.josi = ''
         line.splice(ni + 1, 1)
-        // console.log('@@@', line.map(v => v.value).join('|'))
         continue
       }
       break
