@@ -1305,14 +1305,7 @@ export default {
     pure: true,
     fn: function(callback: any, url: string, params: [key: string], sys: NakoSystem) {
       callback = sys.__findFunc(callback, 'POST送信時') // 文字列指定なら関数に変換
-      const flist: Array<string> = []
-       
-      for (const key in params) {
-        const v: string = params[key]
-        const kv: string = encodeURIComponent(key) + '=' + encodeURIComponent(v)
-        flist.push(kv)
-      }
-      const bodyData = flist.join('&')
+      const bodyData = sys.__exec('POSTデータ生成', [params, sys])
       const options = {
         method: 'POST',
         headers: {
@@ -1404,15 +1397,8 @@ export default {
     type: 'func',
     josi: [['まで', 'へ', 'に'], ['を']],
     pure: true,
-    fn: function(url: string, params: [key: string], _sys: NakoSystem) {
-      const flist: Array<string> = []
-       
-      for (const key in params) {
-        const v: string = params[key]
-        const kv: string = encodeURIComponent(key) + '=' + encodeURIComponent(v)
-        flist.push(kv)
-      }
-      const bodyData = flist.join('&')
+    fn: function(url: string, params: [key: string], sys: NakoSystem) {
+      const bodyData = sys.__exec('POSTデータ生成', [params, sys])
       const options = {
         method: 'POST',
         headers: {
