@@ -1131,7 +1131,7 @@ export class NakoGen {
     this.usedAsyncFn = false
     if (this.debugOption.useDebug) { this.usedAsyncFn = true }
     const block = this._convGen(node.blocks[0], false)
-    code += block.split('\n').map((line) => '  ' + line).join('\n') + '\n'
+    code += indentLines(block, 1)
     // 関数の最後に、変数「それ」をreturnするようにする
     if (this.speedMode.invalidSore === 0) {
       const soreCode = this.varname_get('それ')

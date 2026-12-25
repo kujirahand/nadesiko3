@@ -18,7 +18,7 @@ import fse from 'fs-extra'
 import { NakoSystem } from '../core/src/plugin_api.mjs'
 
  
-import { getEnv, isWindows, getCommandLineArgs } from './deno_wrapper.mjs'
+import { getEnv, isWindows, createDenoProcess } from './deno_wrapper.mjs'
 
 const __filename = url.fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -267,17 +267,7 @@ function wildcardToRegExp(pattern: string): RegExp {
 
 // Denoのためのラッパー
 if (typeof (globalThis as any).Deno !== 'undefined') {
-  nodeProcess = {
-    platform: (globalThis as any).Deno.build.os,
-    arch: (globalThis as any).Deno.build.arch,
-    argv: getCommandLineArgs(),
-    exit: (code: number) => {
-      (globalThis as any).Deno.exit(code)
-    },
-    cwd: () => {
-      return (globalThis as any).Deno.cwd()
-    }
-  }
+  nodeProcess = createDenoProcess()
 }
 
 export default {
