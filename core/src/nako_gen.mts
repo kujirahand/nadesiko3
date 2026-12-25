@@ -1643,18 +1643,12 @@ export class NakoGen {
   convSpeedMode(node: AstBlocks, isExpression: boolean): string {
     if (!node.options) { return '' }
     const prev = { ...this.speedMode }
-    if (node.options['行番号無し']) {
-      this.speedMode.lineNumbers++
-    }
-    if (node.options['暗黙の型変換無し']) {
-      this.speedMode.implicitTypeCasting++
-    }
-    if (node.options['強制ピュア']) {
-      this.speedMode.forcePure++
-    }
-    if (node.options['それ無効']) {
-      this.speedMode.invalidSore++
-    }
+    this.enableModeOptions(this.speedMode, node.options, {
+      行番号無し: 'lineNumbers',
+      暗黙の型変換無し: 'implicitTypeCasting',
+      強制ピュア: 'forcePure',
+      それ無効: 'invalidSore'
+    })
     try {
       return this._convGen(node.blocks[0], isExpression)
     } finally {
@@ -1669,19 +1663,24 @@ export class NakoGen {
   convPerformanceMonitor(node: AstBlocks, isExpression: boolean): string {
     if (!node.options) { return '' }
     const prev = { ...this.performanceMonitor }
-    if (node.options['ユーザ関数']) {
-      this.performanceMonitor.userFunction++
-    }
-    if (node.options['システム関数本体']) {
-      this.performanceMonitor.systemFunctionBody++
-    }
-    if (node.options['システム関数']) {
-      this.performanceMonitor.systemFunction++
-    }
+    this.enableModeOptions(this.performanceMonitor, node.options, {
+      ユーザ関数: 'userFunction',
+      システム関数本体: 'systemFunctionBody',
+      システム関数: 'systemFunction'
+    })
     try {
       return this._convGen(node.blocks[0], isExpression)
     } finally {
       this.performanceMonitor = prev
+    }
+  }
+
+  /** 指定されたオプションに対応する指定回数を1つ増やす (#2739) */
+  private enableModeOptions<T extends object> (mode: T, options: object, keys: { [name: string]: keyof T }): void {
+    for (const [name, key] of Object.entries(keys)) {
+      if ((options as { [name: string]: boolean })[name]) {
+        (mode[key] as number)++
+      }
     }
   }
 
