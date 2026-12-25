@@ -5,28 +5,13 @@ export interface CSVOptions {
   auto_convert_number: boolean;
 }
 
-export const options: CSVOptions = {
-  delimiter: ',',
-  eol: '\r\n',
-  auto_convert_number: true
-}
-
-// delimiter が明示的に設定されたかどうかを追跡するフラグ
-let delimiterExplicitlySet = false
-
-export function resetEnv(): void {
-  options.delimiter = ','
-  options.eol = '\r\n'
-  options.auto_convert_number = true
-  delimiterExplicitlySet = false
-}
-
-export function isDelimiterExplicitlySet(): boolean {
-  return delimiterExplicitlySet
-}
-
-export function setDelimiterExplicitlySet(value: boolean): void {
-  delimiterExplicitlySet = value
+/** 既定値のオプションを作る。呼び出し元ごとに別のオブジェクトを持てるようにする (#2739) */
+export function createCSVOptions(): CSVOptions {
+  return {
+    delimiter: ',',
+    eol: '\r\n',
+    auto_convert_number: true
+  }
 }
 
 /** 文字列が数値かどうか判定する関数
@@ -37,7 +22,7 @@ function is_numeric(str: string): boolean {
   return /^-?\d+(\.\d+)?([eE][-+]?\d+)?$/.test(str)
 }
 
-export function parse(txt: string, delimiter: string|undefined = undefined): (string|number)[][] {
+export function parse(txt: string, delimiter: string|undefined = undefined, options: CSVOptions = createCSVOptions()): (string|number)[][] {
   // delimiter
   if (delimiter === undefined) {
     delimiter = options.delimiter
@@ -183,7 +168,7 @@ export function parse(txt: string, delimiter: string|undefined = undefined): (st
 }
 
 // convert 2D array to CSV string
-export function stringify(ary: (string|number)[][]|undefined, delimiter: string|undefined = undefined, eol: string|undefined = undefined): string {
+export function stringify(ary: (string|number)[][]|undefined, delimiter: string|undefined = undefined, eol: string|undefined = undefined, options: CSVOptions = createCSVOptions()): string {
   if (ary === undefined) return ''
   // check arguments
   if (delimiter === undefined) {
