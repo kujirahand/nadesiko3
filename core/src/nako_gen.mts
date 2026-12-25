@@ -13,6 +13,7 @@ import { NakoCompiler } from './nako3.mjs'
 import { incValue } from './nako_inc_value.mjs'
 import { dnclEnsureArray } from './nako_dncl_ensure_array.mjs'
 import { createReadIndex } from './nako_read_index.mjs'
+import { getBlocks } from './nako_ast_walk.mjs'
 import { cleanGeneratedCode, trim } from './nako_gen_cleanup.mjs'
 
 // なでしこで定義した関数の開始コードと終了コード
@@ -598,9 +599,7 @@ export class NakoGen {
           addIncTarget(n.name)
           break
       }
-      if (Array.isArray(n.blocks)) {
-        for (const b of n.blocks) { if (b && typeof b === 'object') { collectGlobals(b) } }
-      }
+      for (const b of getBlocks(n)) { collectGlobals(b) }
     }
     collectGlobals(ast)
   }
