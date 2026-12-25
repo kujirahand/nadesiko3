@@ -1798,6 +1798,21 @@ export class NakoParser extends NakoParserBase {
   /** @returns {Ast | null} */
   yLet(): AstBlocks | null {
     const map = this.peekSourceMap()
+    // 各メソッドは、自分の構文でなければ null を返す。順番に意味があるので入れ替えないこと。(#2739)
+    return this.yLetParenArray(map)
+      ?? this.yLetWord(map)
+      ?? this.yLetProp(map)
+      ?? this.yLetPropIndex(map)
+      ?? this.yLetArray(map)
+      ?? this.yLetToha(map)
+      ?? this.yLetVar(map)
+      ?? this.yLetConst(map)
+      ?? this.yLetVarList(map)
+      ?? this.yLetCommaList(map)
+  }
+
+  /** 括弧付きの配列要素への代入『(A@0)=値』 (#2583) */
+  private yLetParenArray(map: SourceMap): AstBlocks | null {
     // 括弧付きの配列要素への代入。式の中の比較は従来どおり yCalc で読む。(#2583)
     if (this.check('(') && this.hasParenthesizedAssignment()) {
       const value = this.yValue()
@@ -1812,6 +1827,11 @@ export class NakoParser extends NakoParserBase {
       }
       throw NakoSyntaxError.fromNode('括弧付きの代入先は、変数を起点とする配列要素で指定してください。', map)
     }
+    return null
+  }
+
+  /** 通常の変数への代入『A=値』 */
+  private yLetWord(map: SourceMap): AstBlocks | null {
     // 通常の変数
     if (this.check2(['word', 'eq'])) {
       const word = this.peek()
@@ -1845,7 +1865,11 @@ export class NakoParser extends NakoParserBase {
         throw NakoSyntaxError.fromNode(`${this.nodeToStr(word, { depth: 1 }, false)}への代入文で計算式に以下の書き間違いがあります。\n${err.message}`, map)
       }
     }
+    return null
+  }
 
+  /** オブジェクトプロパティへの代入『A$b=値』 (#1793) */
+  private yLetProp(map: SourceMap): AstBlocks | null {
     // オブジェクトプロパティ構文：代入文：：ここから (#1793)
     if (this.check2(['word', '$', '*', '$', '*', '$', '*', '$', '*', 'eq']) || this.check2(['word', '$', '*', '$', '*', '$', '*', 'eq']) || this.check2(['word', '$', '*', '$', '*', 'eq']) || this.check2(['word', '$', '*', 'eq'])) {
       const propList = []
@@ -1872,7 +1896,11 @@ export class NakoParser extends NakoParserBase {
       } as AstLet
     }
     // オブジェクトプロパティ構文：代入文：：ここまで
+    return null
+  }
 
+  /** プロパティの後ろに添字が続く代入『A$b@0=値』 (#2697) */
+  private yLetPropIndex(map: SourceMap): AstBlocks | null {
     // プロパティの後ろに添字が続く代入文『ホゲ$hoge@0=値』『ホゲ$a@0$b=値』 (#2697)
     if (this.isPropIndexAssignment()) {
       const tmpIndex = this.index
@@ -1888,7 +1916,11 @@ export class NakoParser extends NakoParserBase {
       }
       this.index = tmpIndex // 代入文でなければ巻き戻す
     }
+    return null
+  }
 
+  /** 配列要素への代入『A@1=値』『A[1]=値』 (#2396) */
+  private yLetArray(map: SourceMap): AstBlocks | null {
     // let_array ? (『A@1=値』『A[1][2]=値』『A@1[2]$名前=値』など) (#2396)
     if (this.check2(['word', '@']) || this.check2(['word', '['])) {
       const la = this.yLetArrayChain(map) as AstLetArray
@@ -1898,7 +1930,11 @@ export class NakoParser extends NakoParserBase {
         return la
       }
     }
+    return null
+  }
 
+  /** ローカル変数定義『Aとは変数=値』 */
+  private yLetToha(map: SourceMap): AstBlocks | null {
     // ローカル変数定義
     if (this.accept(['word', 'とは'])) {
       const wordToken = this.y[0]
@@ -1926,6 +1962,11 @@ export class NakoParser extends NakoParserBase {
       if (this.check('comma')) { this.get() } // skip comma (ex) name1=val1, name2=val2
       return this.makeDefLocalVar(word, vtype.type, value, map, isExport)
     }
+    return null
+  }
+
+  /** ローカル変数定義『変数 A=値』 */
+  private yLetVar(map: SourceMap): AstBlocks | null {
     // ローカル変数定義（その２）
     if (this.accept(['変数', 'word'])) {
       const wordVar = this.y[1]
@@ -1952,7 +1993,11 @@ export class NakoParser extends NakoParserBase {
         return this.makeDefLocalVar(word, '変数', this.yNop(), map)
       }
     }
+    return null
+  }
 
+  /** 定数定義『定数 A=値』 */
+  private yLetConst(map: SourceMap): AstBlocks | null {
     if (this.accept(['定数', 'word', 'eq'])) {
       const constName = this.y[1]
       const word = this.createVar(constName, true, this.isExportDefault)
@@ -1966,7 +2011,11 @@ export class NakoParser extends NakoParserBase {
       const astValue = this.yCalc() || this.yNop()
       return this.makeDefLocalVar(word, '定数', astValue, map, isExport)
     }
+    return null
+  }
 
+  /** 複数定数・変数への代入『定数[A,B]=値』『変数[A,B]=値』 (#563) */
+  private yLetVarList(map: SourceMap): AstBlocks | null {
     // 複数定数への代入 #563
     if (this.accept(['定数', this.yJSONArray, 'eq'])) {
       const names = this.y[1]
@@ -1999,7 +2048,11 @@ export class NakoParser extends NakoParserBase {
         end: this.peekSourceMap()
       } as AstDefVarList
     }
+    return null
+  }
 
+  /** 複数変数への代入『A,B,C=値』 (#563) */
+  private yLetCommaList(map: SourceMap): AstBlocks | null {
     // 複数変数への代入 #563
     if (this.check2(['word', 'comma', 'word'])) {
       // 2語〜5語を順に試す（『A,B,C=...』の形式）
