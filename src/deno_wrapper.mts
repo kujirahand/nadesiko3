@@ -62,3 +62,19 @@ export function setExitCode(code: number): void {
     }
   }
 }
+
+/** Deno で Node.js の process の代わりに使うオブジェクトを作る (#2739) */
+export function createDenoProcess() {
+  const deno = (globalThis as any).Deno
+  return {
+    platform: deno.build.os,
+    arch: deno.build.arch,
+    argv: getCommandLineArgs(),
+    exit: (code: number) => {
+      deno.exit(code)
+    },
+    cwd: () => {
+      return deno.cwd()
+    }
+  }
+}

@@ -10,7 +10,7 @@ export default {
     josi: [['に', 'へ']],
     pure: true,
     fn: function(el: any, sys: NakoBrowsesrSystem) {
-      if (typeof el === 'string') { el = document.querySelector(el) || document.getElementById(el) }
+      if (typeof el === 'string') { el = sys.__query(el, 'DOM親要素設定', true) }
       sys.__setSysVar('DOM親要素', el)
       sys.__addPropMethod(el)
       return el
@@ -65,8 +65,8 @@ export default {
     type: 'func',
     josi: [['の', 'を']],
     pure: true,
-    fn: function(elm: any) {
-      if (typeof elm === 'string') { elm = document.querySelector(elm) }
+    fn: function(elm: any, sys: NakoBrowsesrSystem) {
+      if (typeof elm === 'string') { elm = sys.__query(elm, 'DOM部品削除', true) }
       if (elm) { elm.parentNode.removeChild(elm) }
     },
     return_none: true
@@ -190,8 +190,8 @@ export default {
     type: 'func',
     josi: [['を'], ['へ', 'に']],
     pure: true,
-    fn: function(options: any, dom: any) {
-      if (typeof dom === 'string') { dom = document.querySelector(dom) }
+    fn: function(options: any, dom: any, sys: NakoBrowsesrSystem) {
+      if (typeof dom === 'string') { dom = sys.__query(dom, 'セレクトボックスアイテム設定', false) }
       // 既存のoptionsをクリア
       dom.options.length = 0
       // アイテムを追加
@@ -421,8 +421,8 @@ export default {
     type: 'func',
     josi: [['の', 'から']],
     pure: true,
-    fn: function(dom: any) {
-      if (typeof (dom) === 'string') { dom = document.querySelector(dom) }
+    fn: function(dom: any, sys: NakoBrowsesrSystem) {
+      if (typeof dom === 'string') { dom = sys.__query(dom, 'フォーム入力一括取得', true) }
       const res: any = {}
       const getChildren = (pa: any) => {
         if (!pa || !pa.childNodes) { return }
@@ -559,7 +559,7 @@ export default {
     josi: [['の'], ['を'], ['に', 'へ']],
     pure: true,
     fn: function(t: any, cell: any, v: string|Array<Array<string>>, sys: NakoBrowsesrSystem) {
-      if (typeof (t) === 'string') { t = document.querySelector(t) }
+      if (typeof t === 'string') { t = sys.__query(t, 'テーブルセル変更', false) }
       if (typeof (cell) === 'string') { cell = cell.split(',') }
       if (cell.length !== 2) {
         throw new Error('『テーブルセル変更』の引数「を」は[行,列]の形式で指定してください。')

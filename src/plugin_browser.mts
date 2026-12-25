@@ -24,6 +24,7 @@ import PartBrowserHotkey from './plugin_browser_hotkey.mjs'
 import PartBrowserChart from './plugin_browser_chart.mjs'
 import PartBrowserCrypto from './plugin_browser_crypto.mjs'
 import PartBrowserCamera from './plugin_browser_camera.mjs'
+import { escapeHTML, escapeHTMLText } from '../core/src/html_util.mjs'
 
 const BrowserParts = [
   PartBrowserColor,
@@ -81,15 +82,10 @@ const PluginBrowser = {
 
       // 便利なメソッドを定義
       sys.__tohtml = (text: string): string => {
-        return ('' + text)
-          .replace(/&/g, '&amp;')
-          .replace(/>/g, '&gt;')
-          .replace(/</g, '&lt;')
+        return escapeHTMLText('' + text)
       }
       sys.__tohtmlQ = (text: string): string => {
-        return sys.__tohtml(text)
-          .replace(/"/g, '&#34;')
-          .replace(/'/g, '&#39;')
+        return escapeHTML('' + text, '&#34;', '&#39;')
       }
 
       // 「!クリア」でDOMイベントを削除するため

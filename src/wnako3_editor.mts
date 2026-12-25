@@ -8,6 +8,7 @@ import NakoIndent from '../core/src/nako_indent.mjs'
 import { NakoPrepare } from '../core/src/nako_prepare.mjs'
 import { NakoCompiler } from '../core/src/nako3.mjs'
 import { Token } from '../core/src/nako_types.mjs'
+import { escapeHTML } from '../core/src/html_util.mjs'
 // alias
 const getBlockStructure = NakoIndent.getBlockStructure
 const getIndent = NakoIndent.getIndent
@@ -202,15 +203,7 @@ export function createParameterDeclaration(josi: string[][]): string {
   }
 }
 
-// https://stackoverflow.com/a/6234804
-export function escapeHTML(t: string) {
-  return t
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;')
-}
+export { escapeHTML }
 
 /**
  * 関数のドキュメントを返す。

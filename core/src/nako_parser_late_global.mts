@@ -9,6 +9,7 @@
 import { Ast } from './nako_ast.mjs'
 import { FuncList, ExportMap } from './nako_types.mjs'
 import { NakoLexer } from './nako_lexer.mjs'
+import { getBlocks, getChildren } from './nako_ast_walk.mjs'
 
 /**
  * 関数本体のパース時点で未登録だったグローバル変数名を、完全名に置き換える後処理 #2665
@@ -57,16 +58,6 @@ export function resolveLateGlobalVars(root: Ast, funclist: FuncList, modList: st
   }
 
   const isFuncNode = (t: string) => t === 'def_func' || t === 'def_test' || t === 'func_obj'
-  const childrenOf = (node: Ast): Ast[] => {
-    const res: Ast[] = []
-    const n = node as any
-    if (Array.isArray(n.blocks)) { for (const b of n.blocks) { if (b && typeof b === 'object') { res.push(b) } } }
-    // ref_prop / let_prop の index はプロパティ名 (リテラルのキー) なので走査しない
-    if (node.type !== 'ref_prop' && node.type !== 'let_prop' && Array.isArray(n.index)) { for (const b of n.index) { if (b && typeof b === 'object') { res.push(b) } } }
-    if (n.name && typeof n.name === 'object') { res.push(n.name as Ast) }
-    return res
-  }
-
   // 関数のローカル集合 (引数 + 明示的なローカル宣言 + for/foreach の変数)
   // 明示宣言は宣言位置によらず関数全体のローカルとして扱う。そのため
   // 「暗黙代入の後に同じ名前を明示宣言する」書き方では、代入もローカル側に
@@ -87,9 +78,9 @@ export function resolveLateGlobalVars(root: Ast, funclist: FuncList, modList: st
       if ((node.type === 'for' || node.type === 'foreach') && typeof n.word === 'string' && n.word !== '') {
         locals.add(n.word)
       }
-      for (const c of childrenOf(node)) { walk(c) }
+      for (const c of getChildren(node)) { walk(c) }
     }
-    for (const b of ((func as any).blocks ?? []) as Ast[]) { if (b && typeof b === 'object') { walk(b) } }
+    for (const b of getBlocks(func)) { walk(b) }
     return locals
   }
 
@@ -119,7 +110,7 @@ export function resolveLateGlobalVars(root: Ast, funclist: FuncList, modList: st
         scope = own
         inner = [scope]
       }
-      for (const b of (n.blocks ?? []) as Ast[]) { if (b && typeof b === 'object') { visit(b, inner, fmod) } }
+      for (const b of getBlocks(node)) { visit(b, inner, fmod) }
       return
     }
     if (scopes.length > 0) {
@@ -134,15 +125,15 @@ export function resolveLateGlobalVars(root: Ast, funclist: FuncList, modList: st
     }
     if (node.type === 'def_local_var' || node.type === 'def_local_varlist') {
       // 宣言名は書き換えず、初期値だけ走査する
-      for (const b of (n.blocks ?? []) as Ast[]) { if (b && typeof b === 'object') { visit(b, scopes, funcMod) } }
+      for (const b of getBlocks(node)) { visit(b, scopes, funcMod) }
       return
     }
     if (node.type === 'func') {
       // 関数名は書き換えない
-      for (const b of (n.blocks ?? []) as Ast[]) { if (b && typeof b === 'object') { visit(b, scopes, funcMod) } }
+      for (const b of getBlocks(node)) { visit(b, scopes, funcMod) }
       return
     }
-    for (const c of childrenOf(node)) { visit(c, scopes, funcMod) }
+    for (const c of getChildren(node)) { visit(c, scopes, funcMod) }
   }
   visit(root, [], mods[0])
 }
