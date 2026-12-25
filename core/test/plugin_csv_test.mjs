@@ -1,8 +1,8 @@
 /* eslint-disable no-undef */
-import { beforeEach, describe, it } from 'node:test'
+import { describe, it } from 'node:test'
 import assert from 'assert'
 import { NakoCompiler } from '../src/nako3.mjs'
-import { stringify, resetEnv, parse } from '../src/nako_csv.mjs'
+import { stringify, parse } from '../src/nako_csv.mjs'
 
 /** 密な2次元配列を stringify し、結果と、入力の表が書き換わらないこと・反復変換の安定性を検証する */
 const assertStringify = (/** @type {(string|number)[][]} */ ary, /** @type {string} */ expected, /** @type {string|undefined} */ delimiter = undefined) => {
@@ -20,9 +20,6 @@ describe('plugin_csv_test', () => {
     const g = await nako.runAsync(code)
     assert.strictEqual(g.log, res)
   }
-
-  // グローバルオプション(options)の状態がテスト順序に依存しないよう初期化する
-  beforeEach(() => { resetEnv() })
 
   // --- test ---
   it('CSV取得', async () => {
@@ -196,5 +193,12 @@ describe('plugin_csv_test', () => {
     assert.strictEqual(stringify(undefined), '')
     // 空配列
     assertStringify([], '')
+  })
+  it('CSVオプション設定は別のインスタンスに影響しない (#2739)', async () => {
+    const a = new NakoCompiler()
+    const b = new NakoCompiler()
+    await a.runAsync('{"区切文字":";"}をCSVオプション設定', 'main.nako3')
+    const log = (await b.runAsync('[[1,2]]を表CSV変換して表示', 'main.nako3')).log
+    assert.strictEqual(log.trim(), '1,2')
   })
 })
