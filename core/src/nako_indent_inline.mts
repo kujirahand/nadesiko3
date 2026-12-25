@@ -97,7 +97,6 @@ export function convertInlineIndent(tokens: Token[]): Token[] {
       const lineICount: number = leftToken.indent
       while (checkICount >= lineICount) {
         const tFirst: Token = leftToken
-        // console.log('@@', lineICount, '>>', checkICount, tFirst.type)
         if (isSkipWord(tFirst) && (checkICount === lineICount)) { // 「違えば」や「エラーならば」
           // 「ここまで」の挿入不要 / ただしネストした際の「違えば」(上記の5の状態なら必要)
         } else {
@@ -269,7 +268,6 @@ export function convertIndentSyntax(tokens: Token[]): Token[] {
     if (lastI >= 0) {
       while (lastI > curI) {
         const blockIndentTopLast = blockIndents[blockIndents.length - 1][1]
-        // console.log('@@[', i, ']', lastI, '>', curI, '@', blockIndentTopLast, leftToken.type)
         if (isSkipWord(leftToken) && blockIndentTopLast === curI) {
           // 「違えば」などなら不要 (ただし、違えばがネストしている場合は必要)
         } else {

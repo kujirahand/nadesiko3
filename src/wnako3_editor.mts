@@ -1414,7 +1414,6 @@ export function setupEditor(idOrElement, nako3, ace) {
       e.editor.session.clearBreakpoint(row)
       window.postMessage({ action: 'breakpoint:off', row, editorId })
     }
-    // console.log('BREAKPOINT=', row, 'editorId=', editorId)
     e.stop()
   })
 

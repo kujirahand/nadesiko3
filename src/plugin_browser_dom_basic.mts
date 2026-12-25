@@ -490,7 +490,6 @@ export default {
           // 例えば 3px や 6em などの値が指定されたらスタイルに対する適用
           propStr = waStyle[propStr]
           dom.style[propStr] = value
-          // console.log('waStyle', prop, value)
           return
         }
         // check DOM和属性
