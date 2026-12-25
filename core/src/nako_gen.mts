@@ -14,6 +14,7 @@ import { incValue } from './nako_inc_value.mjs'
 import { dnclEnsureArray } from './nako_dncl_ensure_array.mjs'
 import { createReadIndex } from './nako_read_index.mjs'
 import { STANDALONE_CODE, replaceTemplateCode, wrapMainFunction, makeImportCode } from './nako_gen_template.mjs'
+import { getBlocks } from './nako_ast_walk.mjs'
 import { cleanGeneratedCode, trim } from './nako_gen_cleanup.mjs'
 
 // なでしこで定義した関数の開始コードと終了コード
@@ -599,9 +600,7 @@ export class NakoGen {
           addIncTarget(n.name)
           break
       }
-      if (Array.isArray(n.blocks)) {
-        for (const b of n.blocks) { if (b && typeof b === 'object') { collectGlobals(b) } }
-      }
+      for (const b of getBlocks(n)) { collectGlobals(b) }
     }
     collectGlobals(ast)
   }
@@ -1133,7 +1132,7 @@ export class NakoGen {
     this.usedAsyncFn = false
     if (this.debugOption.useDebug) { this.usedAsyncFn = true }
     const block = this._convGen(node.blocks[0], false)
-    code += block.split('\n').map((line) => '  ' + line).join('\n') + '\n'
+    code += indentLines(block, 1)
     // 関数の最後に、変数「それ」をreturnするようにする
     if (this.speedMode.invalidSore === 0) {
       const soreCode = this.varname_get('それ')
@@ -1644,18 +1643,12 @@ export class NakoGen {
   convSpeedMode(node: AstBlocks, isExpression: boolean): string {
     if (!node.options) { return '' }
     const prev = { ...this.speedMode }
-    if (node.options['行番号無し']) {
-      this.speedMode.lineNumbers++
-    }
-    if (node.options['暗黙の型変換無し']) {
-      this.speedMode.implicitTypeCasting++
-    }
-    if (node.options['強制ピュア']) {
-      this.speedMode.forcePure++
-    }
-    if (node.options['それ無効']) {
-      this.speedMode.invalidSore++
-    }
+    this.enableModeOptions(this.speedMode, node.options, {
+      行番号無し: 'lineNumbers',
+      暗黙の型変換無し: 'implicitTypeCasting',
+      強制ピュア: 'forcePure',
+      それ無効: 'invalidSore'
+    })
     try {
       return this._convGen(node.blocks[0], isExpression)
     } finally {
@@ -1670,19 +1663,24 @@ export class NakoGen {
   convPerformanceMonitor(node: AstBlocks, isExpression: boolean): string {
     if (!node.options) { return '' }
     const prev = { ...this.performanceMonitor }
-    if (node.options['ユーザ関数']) {
-      this.performanceMonitor.userFunction++
-    }
-    if (node.options['システム関数本体']) {
-      this.performanceMonitor.systemFunctionBody++
-    }
-    if (node.options['システム関数']) {
-      this.performanceMonitor.systemFunction++
-    }
+    this.enableModeOptions(this.performanceMonitor, node.options, {
+      ユーザ関数: 'userFunction',
+      システム関数本体: 'systemFunctionBody',
+      システム関数: 'systemFunction'
+    })
     try {
       return this._convGen(node.blocks[0], isExpression)
     } finally {
       this.performanceMonitor = prev
+    }
+  }
+
+  /** 指定されたオプションに対応する指定回数を1つ増やす (#2739) */
+  private enableModeOptions<T extends object> (mode: T, options: object, keys: { [name: string]: keyof T }): void {
+    for (const [name, key] of Object.entries(keys)) {
+      if ((options as { [name: string]: boolean })[name]) {
+        (mode[key] as number)++
+      }
     }
   }
 

@@ -1,4 +1,6 @@
 // commander_ja.mts
+import { exit } from './deno_wrapper.mjs'
+
 const CommanderJa: {[key: string]: any} = {
   args: /** @type {string[]} */([]),
   _alias: /** @type {Record<string, string>} */({}),
@@ -139,12 +141,7 @@ const CommanderJa: {[key: string]: any} = {
       return this
     }
     console.log(s)
-    if (typeof process !== 'undefined') {
-      process.exit(0)
-    }
-    if (typeof (globalThis as any).Deno !== 'undefined') {
-      (globalThis as any).Deno.exit(0)
-    }
+    exit(0)
   },
 
   getHelp() {

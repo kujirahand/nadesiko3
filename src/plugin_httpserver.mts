@@ -1,5 +1,6 @@
 /** 簡易HTTPサーバ */
 import fs from 'fs'
+import { escapeHTML } from '../core/src/html_util.mjs'
 import http from 'http'
 import path from 'path'
 import { AsyncLocalStorage } from 'async_hooks'
@@ -638,12 +639,7 @@ const PluginHttpServer = {
           throw new Error('リダイレクト先URLが不正です。')
         }
       }
-      const safeHref = loc
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
+      const safeHref = escapeHTML(loc, '&quot;', '&#39;')
       console.error(`${HTTPSERVER_LOGID} 移動=${loc}`)
       ctx.res.writeHead(302, { 'Location': loc })
       ctx.res.end(`<html><body><a href="${safeHref}">JUMP</a></body></html>`)

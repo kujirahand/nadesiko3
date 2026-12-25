@@ -18,7 +18,7 @@ import fse from 'fs-extra'
 import { NakoSystem } from '../core/src/plugin_api.mjs'
 
  
-import { getEnv, isWindows, getCommandLineArgs } from './deno_wrapper.mjs'
+import { getEnv, isWindows, createDenoProcess } from './deno_wrapper.mjs'
 
 const __filename = url.fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -267,17 +267,7 @@ function wildcardToRegExp(pattern: string): RegExp {
 
 // Denoのためのラッパー
 if (typeof (globalThis as any).Deno !== 'undefined') {
-  nodeProcess = {
-    platform: (globalThis as any).Deno.build.os,
-    arch: (globalThis as any).Deno.build.arch,
-    argv: getCommandLineArgs(),
-    exit: (code: number) => {
-      (globalThis as any).Deno.exit(code)
-    },
-    cwd: () => {
-      return (globalThis as any).Deno.cwd()
-    }
-  }
+  nodeProcess = createDenoProcess()
 }
 
 export default {
@@ -1305,14 +1295,7 @@ export default {
     pure: true,
     fn: function(callback: any, url: string, params: [key: string], sys: NakoSystem) {
       callback = sys.__findFunc(callback, 'POST送信時') // 文字列指定なら関数に変換
-      const flist: Array<string> = []
-       
-      for (const key in params) {
-        const v: string = params[key]
-        const kv: string = encodeURIComponent(key) + '=' + encodeURIComponent(v)
-        flist.push(kv)
-      }
-      const bodyData = flist.join('&')
+      const bodyData = sys.__exec('POSTデータ生成', [params, sys])
       const options = {
         method: 'POST',
         headers: {
@@ -1404,15 +1387,8 @@ export default {
     type: 'func',
     josi: [['まで', 'へ', 'に'], ['を']],
     pure: true,
-    fn: function(url: string, params: [key: string], _sys: NakoSystem) {
-      const flist: Array<string> = []
-       
-      for (const key in params) {
-        const v: string = params[key]
-        const kv: string = encodeURIComponent(key) + '=' + encodeURIComponent(v)
-        flist.push(kv)
-      }
-      const bodyData = flist.join('&')
+    fn: function(url: string, params: [key: string], sys: NakoSystem) {
+      const bodyData = sys.__exec('POSTデータ生成', [params, sys])
       const options = {
         method: 'POST',
         headers: {

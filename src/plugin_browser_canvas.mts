@@ -8,7 +8,7 @@ export default {
     josi: [['の', 'へ', 'で']],
     pure: true,
     fn: function(cv: any, sys: any) {
-      if (typeof cv === 'string') { cv = document.querySelector(cv) || document.getElementById(cv) }
+      if (typeof cv === 'string') { cv = sys.__query(cv, '描画開始', true) }
       if (!cv) { throw new Error('『描画開始』でCanvasを取得できませんでした。') }
       sys.__addPropMethod(cv)
       sys.__canvas = cv
@@ -462,7 +462,7 @@ export default {
     josi: [['へ', 'に']],
     pure: true,
     fn: function(dom: any, sys: any) {
-      if (typeof dom === 'string') { dom = document.querySelector(dom) }
+      if (typeof dom === 'string') { dom = sys.__query(dom, '描画ダウンロードリンク作成', true) }
       if (!dom) { throw new Error('『描画ダウンロードリンク作成』でDOMが見当たりません。') }
       const cv = sys.__getSysVar('描画中キャンバス')
       if (!cv) { throw new Error('『描画ダウンロード』で描画中キャンバスが設定されていません。') }

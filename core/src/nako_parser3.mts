@@ -704,51 +704,8 @@ export class NakoParser extends NakoParserBase {
     }
     const optionNode: Token|null = this.get()
     this.get()
-    let val = ''
-    if (optionNode && optionNode.value) { val = optionNode.value } else { return null }
-
-    const options: {[key: string]: boolean} = { 行番号無し: false, 暗黙の型変換無し: false, 強制ピュア: false, それ無効: false }
-    for (const name of val.split('/')) {
-      // 全て有効化
-      if (name === '全て') {
-        for (const k of Object.keys(options)) {
-          options[k] = true
-        }
-        break
-      }
-
-      // 個別に有効化
-      if (Object.keys(options).includes(name)) {
-        options[name] = true
-      } else {
-        // 互換性を考えて、警告に留める。
-        this.logger.warn(`実行速度優先文のオプション『${name}』は存在しません。`, optionNode)
-      }
-    }
-
-    let multiline = false
-    if (this.check('ここから')) {
-      this.get()
-      multiline = true
-    } else if (this.check('eol')) {
-      multiline = true
-    }
-
-    let block: Ast = this.yNop()
-    if (multiline) {
-      block = this.yBlock()
-      if (this.check('ここまで')) { this.get() }
-    } else {
-      block = this.ySentence() || block
-    }
-
-    return {
-      type: 'speed_mode',
-      options,
-      blocks: [block],
-      josi: '',
-      ...map
-    }
+    if (!optionNode || !optionNode.value) { return null }
+    return this.readOptionBlock('speed_mode', '実行速度優先文', optionNode, ['行番号無し', '暗黙の型変換無し', '強制ピュア', 'それ無効'], map)
   }
 
   yPerformanceMonitor(): AstBlocks | null {
@@ -759,23 +716,31 @@ export class NakoParser extends NakoParserBase {
     const optionNode = this.get()
     if (!optionNode) { return null }
     this.get()
+    return this.readOptionBlock('performance_monitor', 'パフォーマンスモニタ適用文', optionNode, ['ユーザ関数', 'システム関数本体', 'システム関数'], map)
+  }
 
-    const options: {[key: string]: boolean} = { ユーザ関数: false, システム関数本体: false, システム関数: false }
+  /**
+   * 『「A/B」で実行速度優先』のような、オプションとブロックを持つ構文の後半を読む (#2739)
+   * @param type ASTの種類
+   * @param label 警告文に使う構文名
+   * @param optionNode 『/』区切りのオプション文字列。『全て』はすべて有効化
+   * @param names 指定できるオプション名
+   */
+  private readOptionBlock(type: 'speed_mode' | 'performance_monitor', label: string, optionNode: Token, names: string[], map: SourceMap): AstBlocks {
+    const options: {[key: string]: boolean} = Object.fromEntries(names.map((name) => [name, false]))
     for (const name of optionNode.value.split('/')) {
       // 全て有効化
       if (name === '全て') {
-        for (const k of Object.keys(options)) {
-          options[k] = true
-        }
+        for (const k of names) { options[k] = true }
         break
       }
 
       // 個別に有効化
-      if (Object.keys(options).includes(name)) {
+      if (names.includes(name)) {
         options[name] = true
       } else {
         // 互換性を考えて、警告に留める。
-        this.logger.warn(`パフォーマンスモニタ適用文のオプション『${name}』は存在しません。`, optionNode)
+        this.logger.warn(`${label}のオプション『${name}』は存在しません。`, optionNode)
       }
     }
 
@@ -796,7 +761,7 @@ export class NakoParser extends NakoParserBase {
     }
 
     return {
-      type: 'performance_monitor',
+      type,
       options,
       blocks: [block],
       josi: '',
