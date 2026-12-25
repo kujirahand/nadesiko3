@@ -311,7 +311,7 @@ export default {
     type: 'func',
     josi: [['から', 'の'], ['まで', 'を']],
     pure: true,
-    fn: function(s: string, a: string, sys: any) {
+    fn: function(s: string, a: string, sys: NakoSystem) {
       s = String(s)
       const i = s.indexOf(a)
       if (i < 0) {
@@ -326,7 +326,7 @@ export default {
     type: 'func',
     josi: [['で', 'の'], ['から'], ['まで', 'を']],
     pure: true,
-    fn: function(s: string, a: string, b: string, sys: any) {
+    fn: function(s: string, a: string, b: string, sys: NakoSystem) {
       s = String(s)
       let mae = ''
       let usiro = ''
@@ -541,7 +541,7 @@ export default {
     type: 'func',
     josi: [['の', 'を']],
     pure: true,
-    fn: function(s: string, sys: any) {
+    fn: function(s: string, sys: NakoSystem) {
       // 半角カタカナ
       const zen1 = sys.__getSysVar('全角カナ一覧')
       const han1 = sys.__getSysVar('半角カナ一覧')
@@ -582,7 +582,7 @@ export default {
     type: 'func',
     josi: [['の', 'を']],
     pure: true,
-    fn: function(s: string, sys: any) {
+    fn: function(s: string, sys: NakoSystem) {
       // 半角カタカナ
       const zen1 = sys.__getSysVar('全角カナ一覧')
       const han1 = sys.__getSysVar('半角カナ一覧')
@@ -605,7 +605,7 @@ export default {
     type: 'func',
     josi: [['の', 'を']],
     pure: false,
-    fn: function(s: string, sys: any) {
+    fn: function(s: string, sys: NakoSystem) {
       let result = s
       result = sys.__exec('カタカナ全角変換', [result, sys])
       result = sys.__exec('英数記号全角変換', [result, sys])
@@ -616,7 +616,7 @@ export default {
     type: 'func',
     josi: [['の', 'を']],
     pure: false,
-    fn: function(s: string, sys: any) {
+    fn: function(s: string, sys: NakoSystem) {
       let result = s
       result = sys.__exec('カタカナ半角変換', [result, sys])
       result = sys.__exec('英数記号半角変換', [result, sys])

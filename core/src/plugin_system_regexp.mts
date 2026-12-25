@@ -1,3 +1,4 @@
+import { NakoSystem } from './plugin_api.mjs'
 /**
  * @fileOverview なでしこ3 plugin_system の分割ファイル
  *
@@ -10,7 +11,7 @@ export default {
     type: 'func',
     josi: [['を', 'が'], ['で', 'に']],
     pure: true,
-    fn: function(a: string, b: string, sys: any): string {
+    fn: function(a: string, b: string, sys: NakoSystem): string {
       let re
       const f = ('' + b).match(/^\/(.+)\/([a-zA-Z]*)$/)
       // パターンがない場合
@@ -35,7 +36,7 @@ export default {
     type: 'func',
     josi: [['から','を'], ['で']],
     pure: true,
-    fn: function(a: string, b: string, sys: any): any[] {
+    fn: function(a: string, b: string, sys: NakoSystem): any[] {
       let pattern = '' + b
       let flags = 'g'
       const f = pattern.match(/^\/(.+)\/([a-zA-Z]*)$/)

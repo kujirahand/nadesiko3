@@ -204,7 +204,7 @@ async function listFilesRecursive(baseDir: string, curPath: string): Promise<Arr
  * ・ファイルを一つずつコピーし、各ファイル処理後にコールバックを呼び出す
  * ・sys.tags.__fileProcessStopがtrueになったら途中で停止する
  */
-async function copyMergeWithProgress(src: string, dest: string, overwrite: boolean, sys: any): Promise<void> {
+async function copyMergeWithProgress(src: string, dest: string, overwrite: boolean, sys: NakoSystem): Promise<void> {
   const callback = sys.tags.__fileProcessCallback
   // 強制停止フラグをリセット
   sys.tags.__fileProcessStop = false
@@ -1506,7 +1506,7 @@ export default {
     josi: [['まで', 'へ', 'に'], ['を']],
     pure: true,
     asyncFn: true,
-    fn: function(url: any, params: any, sys: any) {
+    fn: function(url: any, params: any, sys: NakoSystem) {
       return new Promise((resolve, reject) => {
         const bodyData = sys.__exec('POSTデータ生成', [params, sys])
         const options = {

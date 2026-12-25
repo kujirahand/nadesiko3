@@ -1,10 +1,11 @@
+import { NakoSystem } from '../core/src/plugin_api.mjs'
 export default {
   // @ハッシュ関数
   'ハッシュ値計算時': { // @データSをアルゴリズムALG(sha-256/sha-384/sha-512)のエンコーディングでハッシュ値を計算して変数「対象」に代入する。 // @ はっしゅちけいさんしたとき
     type: 'func',
     josi: [['へ'], ['を'], ['で']],
     pure: true,
-    fn: function(func: any, s: string, alg: string, sys: any) {
+    fn: function(func: any, s: string, alg: string, sys: NakoSystem) {
       func = sys.__findFunc(func, 'ハッシュ値計算時') // 文字列指定なら関数に変換(コールバック関数)
       // (ref) https://developer.mozilla.org/ja/docs/Web/API/SubtleCrypto/digest
       const msgUint8 = new TextEncoder().encode(s) // (utf-8 の) Uint8Array にエンコードする

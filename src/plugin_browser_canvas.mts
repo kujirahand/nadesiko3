@@ -1,3 +1,15 @@
+import { NakoBrowsesrSystem } from './plugin_browser_api.mjs'
+
+/** 描画命令が sys に持たせる状態を加えた型 (#2739) */
+interface NakoCanvasSystem extends NakoBrowsesrSystem {
+  __canvas: any
+  __ctx: any
+  __fillStyle: any
+  __strokeStyle: any
+  resolve: any // 画像の読み込み完了待ちで使う
+  reject: any
+  resolveCount: any
+}
  
 const errMsgCanvasInit = '描画を行うためには、HTML内にcanvasを配置し、idを振って『描画開始』命令に指定します。'
 
@@ -7,7 +19,7 @@ export default {
     type: 'func',
     josi: [['の', 'へ', 'で']],
     pure: true,
-    fn: function(cv: any, sys: any) {
+    fn: function(cv: any, sys: NakoCanvasSystem) {
       if (typeof cv === 'string') { cv = document.querySelector(cv) || document.getElementById(cv) }
       if (!cv) { throw new Error('『描画開始』でCanvasを取得できませんでした。') }
       sys.__addPropMethod(cv)
@@ -26,7 +38,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.save()
     },
@@ -36,7 +48,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.restore()
     },
@@ -46,7 +58,7 @@ export default {
     type: 'func',
     josi: [['に', 'へ']],
     pure: true,
-    fn: function(v: any, sys: any) {
+    fn: function(v: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__strokeStyle = v
       if (v !== '') {
@@ -59,7 +71,7 @@ export default {
     type: 'func',
     josi: [['に', 'へ']],
     pure: true,
-    fn: function(v: any, sys: any) {
+    fn: function(v: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__fillStyle = v
       if (v !== '') {
@@ -72,7 +84,7 @@ export default {
     type: 'func',
     josi: [['から'], ['へ', 'まで']],
     pure: true,
-    fn: function(a: any, b: any, sys: any) {
+    fn: function(a: any, b: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.beginPath()
       sys.__ctx.moveTo(a[0], a[1])
@@ -85,7 +97,7 @@ export default {
     type: 'func',
     josi: [['に', 'へ']],
     pure: true,
-    fn: function(v: any, sys: any) {
+    fn: function(v: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.lineWidth = v
     },
@@ -95,7 +107,7 @@ export default {
     type: 'func',
     josi: [['の', 'へ', 'に']],
     pure: true,
-    fn: function(b: any, sys: any) {
+    fn: function(b: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.beginPath()
       sys.__ctx.rect(b[0], b[1], b[2], b[3])
@@ -108,7 +120,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.clearRect(0, 0,
         sys.__canvas.width, sys.__canvas.height)
@@ -119,7 +131,7 @@ export default {
     type: 'func',
     josi: [['の', 'へ', 'に']],
     pure: true,
-    fn: function(b: any, sys: any) {
+    fn: function(b: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       if (!(b instanceof Array)) { b = [] }
       if (b.length === 0) {
@@ -136,7 +148,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.clip()
     },
@@ -146,7 +158,7 @@ export default {
     type: 'func',
     josi: [['へ', 'に'], ['の']],
     pure: true,
-    fn: function(xy: any, r: any, sys: any) {
+    fn: function(xy: any, r: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.beginPath()
       sys.__ctx.arc(xy[0], xy[1], r, 0, 2 * Math.PI, false)
@@ -159,7 +171,7 @@ export default {
     type: 'func',
     josi: [['へ', 'に', 'の']],
     pure: true,
-    fn: function(args: any, sys: any) {
+    fn: function(args: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       if (!args) { throw new Error('楕円描画の引数配列が無効です') }
       if (args.length < 4) { throw new Error('楕円描画の引数配列が不足しています') }
@@ -180,7 +192,7 @@ export default {
     type: 'func',
     josi: [['で', 'の', 'を']],
     pure: true,
-    fn: function(a: any, sys: any) {
+    fn: function(a: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.beginPath()
       const p = a[0]
@@ -227,7 +239,7 @@ export default {
     type: 'func',
     josi: [['の', 'を']],
     pure: true,
-    fn: function(url: any, sys: any) {
+    fn: function(url: any, sys: NakoCanvasSystem) {
       if (sys.resolve === undefined) { throw new Error('『画像逐次読』は『逐次実行』構文で使ってください。') }
       sys.resolveCount++
       const img = new window.Image()
@@ -248,7 +260,7 @@ export default {
     type: 'func',
     josi: [['で'], ['の', 'を']],
     pure: true,
-    fn: function(f: any, url: any, sys: any) {
+    fn: function(f: any, url: any, sys: NakoCanvasSystem) {
       // 関数オブジェクトを得る
       const func = sys.__findFunc(f, '画像読時') // 文字列指定なら関数に変換
       // 画像を読む
@@ -270,7 +282,7 @@ export default {
     type: 'func',
     josi: [['の', 'を'], ['へ', 'に']],
     pure: true,
-    fn: function(img: any, xy: any, sys: any) {
+    fn: function(img: any, xy: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       const drawFunc = (im: any, ctx: any) => {
         if (xy.length === 2) {
@@ -302,7 +314,7 @@ export default {
     type: 'func',
     josi: [['の'], ['を', 'から'], ['へ', 'に']],
     pure: true,
-    fn: function(img: any, sxy: any, dxy: any, sys: any) {
+    fn: function(img: any, sxy: any, dxy: any, sys: NakoCanvasSystem) {
       const errArgLen =
         '『画像部分描画』に使える引数は画像と、描画する座標へ2つか、' +
         '描画する座標とその位置の4つか、使用する座標と使用する位置と描画する座標と大きさの8つだけです。'
@@ -354,7 +366,7 @@ export default {
     type: 'func',
     josi: [['を', 'の', 'で', 'に']],
     pure: true,
-    fn: function(n: any, sys: any) {
+    fn: function(n: any, sys: NakoCanvasSystem) {
       // 数値だけならフォントサイズのみの指定
       if (typeof n === 'number') { n = n + 'px sans-serif' }
       // ピクセル数のみの指定なら適当にフォントを足す
@@ -369,7 +381,7 @@ export default {
     type: 'func',
     josi: [['へ', 'に'], ['の', 'を']],
     pure: true,
-    fn: function(xy: any, s: any, sys: any) {
+    fn: function(xy: any, s: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.fillText(s, xy[0], xy[1])
     },
@@ -379,7 +391,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(s: any, sys: any) {
+    fn: function(s: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       return sys.__ctx.measureText(s)
     },
@@ -389,7 +401,7 @@ export default {
     type: 'func',
     josi: [['へ', 'に']],
     pure: true,
-    fn: function(xy: any, sys: any) {
+    fn: function(xy: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.translate(xy[0], xy[1])
     },
@@ -399,7 +411,7 @@ export default {
     type: 'func',
     josi: [['だけ', 'に', 'へ']],
     pure: true,
-    fn: function(a: any, sys: any) {
+    fn: function(a: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.rotate(a * Math.PI / 180)
     },
@@ -409,7 +421,7 @@ export default {
     type: 'func',
     josi: [['だけ', 'に', 'へ']],
     pure: true,
-    fn: function(xy: any, sys: any) {
+    fn: function(xy: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.scale(xy[0], xy[1])
     },
@@ -419,7 +431,7 @@ export default {
     type: 'func',
     josi: [['だけ', 'に', 'へ']],
     pure: true,
-    fn: function(a: any, sys: any) {
+    fn: function(a: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.setTransform(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
     },
@@ -429,7 +441,7 @@ export default {
     type: 'func',
     josi: [['だけ', 'に', 'へ']],
     pure: true,
-    fn: function(a: any, sys: any) {
+    fn: function(a: any, sys: NakoCanvasSystem) {
       if (!sys.__ctx) { throw new Error(errMsgCanvasInit) }
       sys.__ctx.transform(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
     },
@@ -439,7 +451,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoCanvasSystem) {
       const cv = sys.__getSysVar('描画中キャンバス')
       const url = cv.toDataURL('image/png')
       return url
@@ -450,7 +462,7 @@ export default {
     josi: [],
     pure: true,
     asyncFn: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoCanvasSystem) {
       return new Promise((resolve, _reject) => {
         const cv = sys.__getSysVar('描画中キャンバス')
         cv.toBlob((result: any) => { resolve(result) }, 'image/png')
@@ -461,7 +473,7 @@ export default {
     type: 'func',
     josi: [['へ', 'に']],
     pure: true,
-    fn: function(dom: any, sys: any) {
+    fn: function(dom: any, sys: NakoCanvasSystem) {
       if (typeof dom === 'string') { dom = document.querySelector(dom) }
       if (!dom) { throw new Error('『描画ダウンロードリンク作成』でDOMが見当たりません。') }
       const cv = sys.__getSysVar('描画中キャンバス')
@@ -475,7 +487,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoCanvasSystem) {
       const cv = sys.__getSysVar('描画中キャンバス')
       if (!cv) { throw new Error('『描画ダウンロード』で描画中キャンバスが設定されていません。') }
       const a = document.createElement('a')

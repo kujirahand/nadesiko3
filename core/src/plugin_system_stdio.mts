@@ -12,7 +12,7 @@ export default {
     type: 'func',
     josi: [['を', 'と']],
     pure: true,
-    fn: function(s: string, sys: any) {
+    fn: function(s: string, sys: NakoSystem) {
       // 継続表示の一時プールを出力
       s = String(sys.__printPool) + s
       sys.__printPool = ''
@@ -26,7 +26,7 @@ export default {
     type: 'func',
     josi: [['を', 'と']],
     pure: true,
-    fn: function(s: string, sys: any) {
+    fn: function(s: string, sys: NakoSystem) {
       sys.__printPool += s
     },
     return_none: true
@@ -69,7 +69,7 @@ export default {
     type: 'func',
     josi: [['を', 'と']],
     pure: true,
-    fn: function(s: string, sys: any) {
+    fn: function(s: string, sys: NakoSystem) {
       sys.logger.send('stdout', s + '')
     },
     return_none: true
