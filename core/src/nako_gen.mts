@@ -1090,61 +1090,15 @@ export class NakoGen {
     const meta: FuncListItem|undefined = node.meta
     if (!meta) { throw new Error('[System Error] 関数の定義でメタ情報が指定されていません') }
     if (!meta.varnames) { meta.varnames = [] }
-    for (let i = 0; i < meta.varnames.length; i++) {
-      const word = meta.varnames[i]
-      if (word === '引数') { continue }
-      if (!this.warnUndefinedCalledUserFuncArgs) {
-        code += indent + this.varname_set(word, `arguments[${i}]`) + ';\n'
-      } else {
-        // check undefined
-        let errMsg = `匿名関数の引数『${word}』にundefinedが渡されました`
-        if (name) {
-          errMsg = `ユーザ関数『${name}』の引数『${word}』にundefinedが渡されました`
-        }
-        const warnJS = `__self.logger.warn('${errMsg}', {line: ${node.line}, file: ${JSON.stringify(node.file)}});`
-        const checkFunc = `((a) => { if (a === undefined) { ${warnJS} }; return a; })`
-        const callCheckFunc = `${checkFunc}(arguments[${i}])`
-        code += indent + this.varname_set(word, callCheckFunc) + ';\n'
-      }
-      this.varsSet.names.add(word)
-    }
-    // 関数定義は、グローバル領域で。
-    if (name) {
-      this.usedFuncSet.add(name)
-      this.varslistSet[1].names.add(name)
-      if (this.nakoFuncList.get(name) === undefined) {
-        if (!node.meta) { throw new Error('[System Error] 関数の定義でメタ情報が指定されていません') }
-        // 既に generate で作成済みのはず(念のため)
-        this.nakoFuncList.set(name, {
-          josi: node.meta.josi,
-           
-          fn: () => {},
-          type: 'func',
-          asyncFn: false,
-          isExport: null
-        })
-        this.__self.getLogger().warn(`generateで未定義の状態の関数『${name}』が動的に登録されています。`)
-      }
-    }
+    code += this.genFuncArgsBinding(node, name, meta.varnames)
+    this.ensureFuncRegistered(node, name)
     // ブロックを解析
     const oldUsedAsyncFn = this.usedAsyncFn
     this.usedAsyncFn = false
     if (this.debugOption.useDebug) { this.usedAsyncFn = true }
     const block = this._convGen(node.blocks[0], false)
     code += indentLines(block, 1)
-    // 関数の最後に、変数「それ」をreturnするようにする
-    if (this.speedMode.invalidSore === 0) {
-      const soreCode = this.varname_get('それ')
-      if (this.warnUndefinedReturnUserFunc) {
-        // 厳しくチェック時は、暗黙の戻り値がundefinedなら警告する #1933
-        // ※引数のnameを使う (ブロック内の無名関数定義でthis.defFuncNameが上書きされるため) #1933
-        const funcName: string = (name) ? name : '無名関数'
-        const poolIndex = this.addConstPool(`ユーザ関数『${funcName}』からundefinedが返されています`, [], node.file, node.line)
-        code += `  return (__self.chk(${soreCode}, ${poolIndex}));\n`
-      } else {
-        code += `  return (${soreCode});\n`
-      }
-    }
+    code += this.genImplicitReturn(node, name)
     // パフォーマンスモニタ:ユーザ関数のinject
     code += performanceMonitorInjectAtEnd
 
@@ -1184,6 +1138,72 @@ export class NakoGen {
     this.varsSet = this.varslistSet[this.varslistSet.length - 1]
     if (name) { this.__self.__varslist[1].set(name, code) }
     this.defFuncName = '' // 関数名をクリア
+    return code
+  }
+
+  /** 引数をローカル変数に設定するコードを生成し、変数名を登録する */
+  private genFuncArgsBinding (node: AstDefFunc, name: string, varnames: string[]): string {
+    const indent = '    '
+    let code = ''
+    for (let i = 0; i < varnames.length; i++) {
+      const word = varnames[i]
+      if (word === '引数') { continue }
+      if (!this.warnUndefinedCalledUserFuncArgs) {
+        code += indent + this.varname_set(word, `arguments[${i}]`) + ';\n'
+      } else {
+        // check undefined
+        let errMsg = `匿名関数の引数『${word}』にundefinedが渡されました`
+        if (name) {
+          errMsg = `ユーザ関数『${name}』の引数『${word}』にundefinedが渡されました`
+        }
+        const warnJS = `__self.logger.warn('${errMsg}', {line: ${node.line}, file: ${JSON.stringify(node.file)}});`
+        const checkFunc = `((a) => { if (a === undefined) { ${warnJS} }; return a; })`
+        const callCheckFunc = `${checkFunc}(arguments[${i}])`
+        code += indent + this.varname_set(word, callCheckFunc) + ';\n'
+      }
+      this.varsSet.names.add(word)
+    }
+    return code
+  }
+
+  /** 名前のある関数を、グローバル変数と関数一覧に登録する */
+  private ensureFuncRegistered (node: AstDefFunc, name: string): void {
+    // 関数定義は、グローバル領域で。
+    if (name) {
+      this.usedFuncSet.add(name)
+      this.varslistSet[1].names.add(name)
+      if (this.nakoFuncList.get(name) === undefined) {
+        if (!node.meta) { throw new Error('[System Error] 関数の定義でメタ情報が指定されていません') }
+        // 既に generate で作成済みのはず(念のため)
+        this.nakoFuncList.set(name, {
+          josi: node.meta.josi,
+           
+          fn: () => {},
+          type: 'func',
+          asyncFn: false,
+          isExport: null
+        })
+        this.__self.getLogger().warn(`generateで未定義の状態の関数『${name}』が動的に登録されています。`)
+      }
+    }
+  }
+
+  /** 関数の最後に変数「それ」を返すコードを生成する。「それ無効」なら空 */
+  private genImplicitReturn (node: AstDefFunc, name: string): string {
+    let code = ''
+    // 関数の最後に、変数「それ」をreturnするようにする
+    if (this.speedMode.invalidSore === 0) {
+      const soreCode = this.varname_get('それ')
+      if (this.warnUndefinedReturnUserFunc) {
+        // 厳しくチェック時は、暗黙の戻り値がundefinedなら警告する #1933
+        // ※引数のnameを使う (ブロック内の無名関数定義でthis.defFuncNameが上書きされるため) #1933
+        const funcName: string = (name) ? name : '無名関数'
+        const poolIndex = this.addConstPool(`ユーザ関数『${funcName}』からundefinedが返されています`, [], node.file, node.line)
+        code += `  return (__self.chk(${soreCode}, ${poolIndex}));\n`
+      } else {
+        code += `  return (${soreCode});\n`
+      }
+    }
     return code
   }
 
