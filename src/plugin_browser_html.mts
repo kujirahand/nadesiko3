@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { escapeHTMLText } from '../core/src/html_util.mjs'
 export default {
   // @HTML操作
   'HTML変換': { // @文字列をHTMLに変換して返す // @HTMLへんかん
@@ -6,10 +7,7 @@ export default {
     josi: [['を']],
     pure: true,
     fn: function(text: any) {
-      return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/>/g, '&gt;')
-        .replace(/</g, '&lt;')
+      return escapeHTMLText(String(text))
     }
   },
   // @クリップボード

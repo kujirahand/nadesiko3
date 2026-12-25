@@ -1,6 +1,7 @@
 /**
  * ブラウザとNode.jsでテキストへの色付けを共通化するためのコード
  */
+import { escapeHTML } from './html_util.mjs'
 
 /**
  * ANSI escape code の一部
@@ -9,9 +10,6 @@ const color = { reset: '\x1b[0m', bold: '\x1b[1m', black: '\x1b[30m', red: '\x1b
 
 // 30 ~ 37
 const colorNames = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
-
-/** @param {string} t */
-const escapeHTML = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;')
 
 /**
  * ANSI escape code で色付けしたテキストを、HTMLやブラウザのconsole.log用のフォーマットに変換する。
