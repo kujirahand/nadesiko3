@@ -704,51 +704,8 @@ export class NakoParser extends NakoParserBase {
     }
     const optionNode: Token|null = this.get()
     this.get()
-    let val = ''
-    if (optionNode && optionNode.value) { val = optionNode.value } else { return null }
-
-    const options: {[key: string]: boolean} = { 行番号無し: false, 暗黙の型変換無し: false, 強制ピュア: false, それ無効: false }
-    for (const name of val.split('/')) {
-      // 全て有効化
-      if (name === '全て') {
-        for (const k of Object.keys(options)) {
-          options[k] = true
-        }
-        break
-      }
-
-      // 個別に有効化
-      if (Object.keys(options).includes(name)) {
-        options[name] = true
-      } else {
-        // 互換性を考えて、警告に留める。
-        this.logger.warn(`実行速度優先文のオプション『${name}』は存在しません。`, optionNode)
-      }
-    }
-
-    let multiline = false
-    if (this.check('ここから')) {
-      this.get()
-      multiline = true
-    } else if (this.check('eol')) {
-      multiline = true
-    }
-
-    let block: Ast = this.yNop()
-    if (multiline) {
-      block = this.yBlock()
-      if (this.check('ここまで')) { this.get() }
-    } else {
-      block = this.ySentence() || block
-    }
-
-    return {
-      type: 'speed_mode',
-      options,
-      blocks: [block],
-      josi: '',
-      ...map
-    }
+    if (!optionNode || !optionNode.value) { return null }
+    return this.readOptionBlock('speed_mode', '実行速度優先文', optionNode, ['行番号無し', '暗黙の型変換無し', '強制ピュア', 'それ無効'], map)
   }
 
   yPerformanceMonitor(): AstBlocks | null {
@@ -759,23 +716,31 @@ export class NakoParser extends NakoParserBase {
     const optionNode = this.get()
     if (!optionNode) { return null }
     this.get()
+    return this.readOptionBlock('performance_monitor', 'パフォーマンスモニタ適用文', optionNode, ['ユーザ関数', 'システム関数本体', 'システム関数'], map)
+  }
 
-    const options: {[key: string]: boolean} = { ユーザ関数: false, システム関数本体: false, システム関数: false }
+  /**
+   * 『「A/B」で実行速度優先』のような、オプションとブロックを持つ構文の後半を読む (#2739)
+   * @param type ASTの種類
+   * @param label 警告文に使う構文名
+   * @param optionNode 『/』区切りのオプション文字列。『全て』はすべて有効化
+   * @param names 指定できるオプション名
+   */
+  private readOptionBlock(type: 'speed_mode' | 'performance_monitor', label: string, optionNode: Token, names: string[], map: SourceMap): AstBlocks {
+    const options: {[key: string]: boolean} = Object.fromEntries(names.map((name) => [name, false]))
     for (const name of optionNode.value.split('/')) {
       // 全て有効化
       if (name === '全て') {
-        for (const k of Object.keys(options)) {
-          options[k] = true
-        }
+        for (const k of names) { options[k] = true }
         break
       }
 
       // 個別に有効化
-      if (Object.keys(options).includes(name)) {
+      if (names.includes(name)) {
         options[name] = true
       } else {
         // 互換性を考えて、警告に留める。
-        this.logger.warn(`パフォーマンスモニタ適用文のオプション『${name}』は存在しません。`, optionNode)
+        this.logger.warn(`${label}のオプション『${name}』は存在しません。`, optionNode)
       }
     }
 
@@ -796,7 +761,7 @@ export class NakoParser extends NakoParserBase {
     }
 
     return {
-      type: 'performance_monitor',
+      type,
       options,
       blocks: [block],
       josi: '',
@@ -1798,6 +1763,21 @@ export class NakoParser extends NakoParserBase {
   /** @returns {Ast | null} */
   yLet(): AstBlocks | null {
     const map = this.peekSourceMap()
+    // 各メソッドは、自分の構文でなければ null を返す。順番に意味があるので入れ替えないこと。(#2739)
+    return this.yLetParenArray(map)
+      ?? this.yLetWord(map)
+      ?? this.yLetProp(map)
+      ?? this.yLetPropIndex(map)
+      ?? this.yLetArray(map)
+      ?? this.yLetToha(map)
+      ?? this.yLetVar(map)
+      ?? this.yLetConst(map)
+      ?? this.yLetVarList(map)
+      ?? this.yLetCommaList(map)
+  }
+
+  /** 括弧付きの配列要素への代入『(A@0)=値』 (#2583) */
+  private yLetParenArray(map: SourceMap): AstBlocks | null {
     // 括弧付きの配列要素への代入。式の中の比較は従来どおり yCalc で読む。(#2583)
     if (this.check('(') && this.hasParenthesizedAssignment()) {
       const value = this.yValue()
@@ -1812,6 +1792,11 @@ export class NakoParser extends NakoParserBase {
       }
       throw NakoSyntaxError.fromNode('括弧付きの代入先は、変数を起点とする配列要素で指定してください。', map)
     }
+    return null
+  }
+
+  /** 通常の変数への代入『A=値』 */
+  private yLetWord(map: SourceMap): AstBlocks | null {
     // 通常の変数
     if (this.check2(['word', 'eq'])) {
       const word = this.peek()
@@ -1845,7 +1830,11 @@ export class NakoParser extends NakoParserBase {
         throw NakoSyntaxError.fromNode(`${this.nodeToStr(word, { depth: 1 }, false)}への代入文で計算式に以下の書き間違いがあります。\n${err.message}`, map)
       }
     }
+    return null
+  }
 
+  /** オブジェクトプロパティへの代入『A$b=値』 (#1793) */
+  private yLetProp(map: SourceMap): AstBlocks | null {
     // オブジェクトプロパティ構文：代入文：：ここから (#1793)
     if (this.check2(['word', '$', '*', '$', '*', '$', '*', '$', '*', 'eq']) || this.check2(['word', '$', '*', '$', '*', '$', '*', 'eq']) || this.check2(['word', '$', '*', '$', '*', 'eq']) || this.check2(['word', '$', '*', 'eq'])) {
       const propList = []
@@ -1872,7 +1861,11 @@ export class NakoParser extends NakoParserBase {
       } as AstLet
     }
     // オブジェクトプロパティ構文：代入文：：ここまで
+    return null
+  }
 
+  /** プロパティの後ろに添字が続く代入『A$b@0=値』 (#2697) */
+  private yLetPropIndex(map: SourceMap): AstBlocks | null {
     // プロパティの後ろに添字が続く代入文『ホゲ$hoge@0=値』『ホゲ$a@0$b=値』 (#2697)
     if (this.isPropIndexAssignment()) {
       const tmpIndex = this.index
@@ -1888,7 +1881,11 @@ export class NakoParser extends NakoParserBase {
       }
       this.index = tmpIndex // 代入文でなければ巻き戻す
     }
+    return null
+  }
 
+  /** 配列要素への代入『A@1=値』『A[1]=値』 (#2396) */
+  private yLetArray(map: SourceMap): AstBlocks | null {
     // let_array ? (『A@1=値』『A[1][2]=値』『A@1[2]$名前=値』など) (#2396)
     if (this.check2(['word', '@']) || this.check2(['word', '['])) {
       const la = this.yLetArrayChain(map) as AstLetArray
@@ -1898,7 +1895,11 @@ export class NakoParser extends NakoParserBase {
         return la
       }
     }
+    return null
+  }
 
+  /** ローカル変数定義『Aとは変数=値』 */
+  private yLetToha(map: SourceMap): AstBlocks | null {
     // ローカル変数定義
     if (this.accept(['word', 'とは'])) {
       const wordToken = this.y[0]
@@ -1926,6 +1927,11 @@ export class NakoParser extends NakoParserBase {
       if (this.check('comma')) { this.get() } // skip comma (ex) name1=val1, name2=val2
       return this.makeDefLocalVar(word, vtype.type, value, map, isExport)
     }
+    return null
+  }
+
+  /** ローカル変数定義『変数 A=値』 */
+  private yLetVar(map: SourceMap): AstBlocks | null {
     // ローカル変数定義（その２）
     if (this.accept(['変数', 'word'])) {
       const wordVar = this.y[1]
@@ -1952,7 +1958,11 @@ export class NakoParser extends NakoParserBase {
         return this.makeDefLocalVar(word, '変数', this.yNop(), map)
       }
     }
+    return null
+  }
 
+  /** 定数定義『定数 A=値』 */
+  private yLetConst(map: SourceMap): AstBlocks | null {
     if (this.accept(['定数', 'word', 'eq'])) {
       const constName = this.y[1]
       const word = this.createVar(constName, true, this.isExportDefault)
@@ -1966,7 +1976,11 @@ export class NakoParser extends NakoParserBase {
       const astValue = this.yCalc() || this.yNop()
       return this.makeDefLocalVar(word, '定数', astValue, map, isExport)
     }
+    return null
+  }
 
+  /** 複数定数・変数への代入『定数[A,B]=値』『変数[A,B]=値』 (#563) */
+  private yLetVarList(map: SourceMap): AstBlocks | null {
     // 複数定数への代入 #563
     if (this.accept(['定数', this.yJSONArray, 'eq'])) {
       const names = this.y[1]
@@ -1999,7 +2013,11 @@ export class NakoParser extends NakoParserBase {
         end: this.peekSourceMap()
       } as AstDefVarList
     }
+    return null
+  }
 
+  /** 複数変数への代入『A,B,C=値』 (#563) */
+  private yLetCommaList(map: SourceMap): AstBlocks | null {
     // 複数変数への代入 #563
     if (this.check2(['word', 'comma', 'word'])) {
       // 2語〜5語を順に試す（『A,B,C=...』の形式）
