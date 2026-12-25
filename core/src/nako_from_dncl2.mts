@@ -176,9 +176,9 @@ export function convertDNCL2(tokens: Token[]): Token[] {
         valToken.josi = ''
         line.splice(i, 6,
           varToken, newToken('eq', '=', varToken),
-          newToken('word', '掛'), newToken('(', '('),
-          newToken('[', '['), valToken, newToken(']', ']'), newToken('comma', ','),
-          newToken('number', DNCL_ARRAY_INIT_COUNT), newToken(')', ')'))
+          newToken('word', '掛', varToken), newToken('(', '(', varToken),
+          newToken('[', '[', varToken), valToken, newToken(']', ']', varToken), newToken('comma', ',', varToken),
+          newToken('number', DNCL_ARRAY_INIT_COUNT, varToken), newToken(')', ')', varToken))
         i += 6 // skip
       }
       // Hensuの|すべての|(要素を|値を)|0に|する
@@ -189,9 +189,9 @@ export function convertDNCL2(tokens: Token[]): Token[] {
         valToken.josi = ''
         line.splice(i, 5,
           varToken, newToken('eq', '=', varToken),
-          newToken('word', '掛'), newToken('(', '('),
-          newToken('[', '['), valToken, newToken(']', ']'), newToken('comma', ','),
-          newToken('number', DNCL_ARRAY_INIT_COUNT), newToken(')', ')'))
+          newToken('word', '掛', varToken), newToken('(', '(', varToken),
+          newToken('[', '[', varToken), valToken, newToken(']', ']', varToken), newToken('comma', ',', varToken),
+          newToken('number', DNCL_ARRAY_INIT_COUNT, varToken), newToken(')', ')', varToken))
       }
       // 配列変数 | xxを | 初期化する
       if (tokenEq([['word:配列変数', 'word:配列'], 'word', 'word:初期化'], line, i)) {
@@ -199,9 +199,9 @@ export function convertDNCL2(tokens: Token[]): Token[] {
         varToken.josi = ''
         line.splice(i, 3,
           varToken, newToken('eq', '=', varToken),
-          newToken('word', '掛'), newToken('(', '('),
-          newToken('[', '['), newToken('number', 0), newToken(']', ']'), newToken('comma', ','),
-          newToken('number', DNCL_ARRAY_INIT_COUNT), newToken(')', ')'))
+          newToken('word', '掛', varToken), newToken('(', '(', varToken),
+          newToken('[', '[', varToken), newToken('number', 0, varToken), newToken(']', ']', varToken), newToken('comma', ',', varToken),
+          newToken('number', DNCL_ARRAY_INIT_COUNT, varToken), newToken(')', ')', varToken))
       }
     }
 

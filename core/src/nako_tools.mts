@@ -38,11 +38,7 @@ export function makeIndent(n: number): string {
   return s
 }
 
-let lastTokenInfo = NewEmptyToken()
-export function newToken(type: TokenType, value: any, templateToken: Token|undefined = undefined): Token {
-  if (templateToken) {
-    lastTokenInfo = templateToken
-  }
-  const t = NewEmptyToken(type, value, lastTokenInfo.indent, lastTokenInfo.line, lastTokenInfo.file)
-  return t
+/** templateToken の位置情報を引き継いで、新しいトークンを作る */
+export function newToken(type: TokenType, value: any, templateToken: Token): Token {
+  return NewEmptyToken(type, value, templateToken.indent, templateToken.line, templateToken.file)
 }
