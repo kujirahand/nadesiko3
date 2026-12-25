@@ -96,3 +96,20 @@ describe('JavaScript連携プラグインの分離 (#2577)', () => {
     }
   })
 })
+
+describe('システム関数の関数オブジェクト (#1974)', () => {
+  const run = async (code) => {
+    const nako = new NakoCompiler()
+    nako.addPlugin(PluginJS)
+    return (await nako.runAsync(code, 'main.nako3')).log
+  }
+  const define = '●(FにAを)引数登録とは\n  「((f,a)=>(()=>f(a)))」を[F,A]でJS関数実行して戻す。\nここまで。\n'
+
+  it('JSから呼び出してもシステム情報が渡る', async () => {
+    assert.equal(await run(define + '{関数}表示に「にゃーん」を引数登録して実行。'), 'にゃーん')
+  })
+
+  it('引数のあるシステム関数はJSの値をそのまま受け取る', async () => {
+    assert.equal(await run(define + 'R={関数}文字数に「abc」を引数登録して実行。\nRを表示。'), '3')
+  })
+})

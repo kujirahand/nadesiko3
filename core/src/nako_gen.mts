@@ -2077,6 +2077,11 @@ export class NakoGen {
     const { res, func } = this.resolveCallTarget(funcName, node)
     // 関数の参照渡しか？
     if (node.type === 'func_pointer') {
+      // プラグイン関数は最後の引数でシステム情報(__self)を受け取るが、関数オブジェクトを
+      // 呼ぶ側はそれを渡さないので、足りない時は補って呼び出す (#1974)
+      if (res.i === 0) {
+        return `((...__args) => ${res.js}(...(__args[__args.length - 1] === __self ? __args : [...__args, __self])))`
+      }
       return res.js
     }
 
