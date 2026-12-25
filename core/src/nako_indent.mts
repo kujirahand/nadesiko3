@@ -42,17 +42,16 @@ function isIndentSyntaxEnabled(code: string): boolean {
 
 /** ありえない改行マークを定義 */
 const defSpecialRetMark = '🍷🍷改行🍹黐黑鼘鼶齈▨🍺🍺🍶🍶'
-let SpecialRetMark = defSpecialRetMark
 
-/** code中にありえない改行マーク生成しモジュール内の変数SpecialRetMarkに設定 */
+/** code中にありえない改行マークを生成して返す */
 export function checkSpecialRetMark(code: string): string {
-  SpecialRetMark = defSpecialRetMark
-  while (code.indexOf(SpecialRetMark) >= 0) {
+  let mark = defSpecialRetMark
+  while (code.indexOf(mark) >= 0) {
     // 適当な文字を足してユニークにする(一応漢字領域で生成)
     const c = String.fromCodePoint(Math.floor(Math.random() * 40952) + 0x4E00)
-    SpecialRetMark += c + c
+    mark += c + c
   }
-  return SpecialRetMark
+  return mark
 }
 
 /**
@@ -173,18 +172,17 @@ function convertForIndentMode(code: string, filename: string): any {
   const deletedLines: DeletedLine[] = []
 
   const END = 'ここまで‰'
-  const code2 = replaceRetMark(code) // 文字列の中などの改行を置換
+  // 元ソースコードの中に特殊改行マークが含まれるかチェックして含まれるならもっと複雑な特殊マークを動的に生成
+  const retMark = checkSpecialRetMark(code)
+  const code2 = replaceRetMark(code, retMark) // 文字列の中などの改行を置換
   const lines = code2.split('\n')
   const lines2: string[] = []
   const indentStack: number[] = []
   let lastIndent = 0
 
-  // 元ソースコードの中に特殊改行マークが含まれるかチェックして含まれるならもっと複雑な特殊マークを動的に生成
-  checkSpecialRetMark(code)
-
   let lineCount = -1
   lines.forEach((line) => {
-    lineCount += line.split(SpecialRetMark).length
+    lineCount += line.split(retMark).length
     // trim line
     // eslint-disable-next-line no-irregular-whitespace
     if (/^[ 　・\t]*$/.test(line)) {
@@ -250,11 +248,11 @@ function convertForIndentMode(code: string, filename: string): any {
   // 特別マーカーを改行に置換
   const lines3: string[] = []
   for (let i = 0; i < lines2.length; i++) {
-    if (lines2[i].includes(SpecialRetMark)) {
-      const lines4 = lines2[i].split(SpecialRetMark)
+    if (lines2[i].includes(retMark)) {
+      const lines4 = lines2[i].split(retMark)
 
       // 置換されたマーカーの数だけ、それ以降の行数をずらす。
-      // unindentによって挿入された行がSpecialRetMarkを含むことはない。
+      // unindentによって挿入された行が改行マークを含むことはない。
       for (let j = 0; j < insertedLines.length; j++) {
         if (lines3.length < insertedLines[j]) {
           insertedLines[j] += lines4.length - 1
@@ -325,7 +323,7 @@ export function countIndent(line: string): number {
   return cnt
 }
 
-export function replaceRetMark(src: string): string {
+export function replaceRetMark(src: string, retMark: string): string {
   const prepare = NakoPrepare.getInstance() // `※`, `／/`, `／＊` といったパターン全てに対応するために必要
   const len = src.length
   let result = ''
@@ -346,7 +344,7 @@ export function replaceRetMark(src: string): string {
         eos = ''
       } else {
         if (c === '\n') {
-          result += SpecialRetMark
+          result += retMark
         } else {
           result += c
         }
@@ -443,13 +441,14 @@ export function getBlockStructure(code: string): BlockStruct {
     spaces: [] // 各行のインデントの文字列
   }
 
-  const lines = replaceRetMark(code).split('\n')
+  const retMark = checkSpecialRetMark(code)
+  const lines = replaceRetMark(code, retMark).split('\n')
 
   const stack: number[] = []
   let lineCount = 0
   let prev = countIndent(lines[0])
   for (const line of lines) {
-    const numLines = line.split(SpecialRetMark).length
+    const numLines = line.split(retMark).length
     const line2 = removeCommentsFromLine(line)
     // eslint-disable-next-line no-irregular-whitespace
     const current = (line2.replace(/^[ 　・\t]+/, '') === '')
