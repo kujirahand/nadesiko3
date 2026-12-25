@@ -1,3 +1,4 @@
+import { NakoSystem } from './plugin_api.mjs'
 /**
  * @fileOverview なでしこ3 plugin_system の分割ファイル
  *
@@ -131,7 +132,7 @@ export default {
     type: 'func',
     josi: [['を', 'の', 'から']],
     pure: true,
-    fn: function(v: any, sys: any) {
+    fn: function(v: any, sys: NakoSystem) {
       const s = parseInt(v).toString(2)
       sys.__exec('表示', [s, sys])
     }

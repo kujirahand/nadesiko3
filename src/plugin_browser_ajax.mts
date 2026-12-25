@@ -1,3 +1,4 @@
+import { NakoSystem } from '../core/src/plugin_api.mjs'
 export default {
   // @HTTPとAJAX
   'HTTP取得': { // @「AJAXテキスト取得」と同じ。非同期通信(AJAX)でURLからテキストデータを取得する。 // @HTTPしゅとく
@@ -5,7 +6,7 @@ export default {
     josi: [['の', 'から', 'を']],
     pure: true,
     asyncFn: true,
-    fn: async function(url: any, sys: any) {
+    fn: async function(url: any, sys: NakoSystem) {
       return sys.__exec('AJAXテキスト取得', [url, sys])
     }
   },
@@ -14,7 +15,7 @@ export default {
     josi: [['から', 'を']],
     pure: true,
     asyncFn: true,
-    fn: async function(url: any, sys: any) {
+    fn: async function(url: any, sys: NakoSystem) {
       return sys.__exec('AJAXテキスト取得', [url, sys])
     }
   },
@@ -22,7 +23,7 @@ export default {
     type: 'func',
     josi: [['で'], ['から', 'を']],
     pure: true,
-    fn: function(callback: any, url: any, sys: any) {
+    fn: function(callback: any, url: any, sys: NakoSystem) {
       callback = sys.__findFunc(callback, 'AJAX受信時') // 文字列指定なら関数に変換
       sys.__exec('AJAX送信時', [callback, url, sys])
     },
@@ -33,7 +34,7 @@ export default {
     josi: [['まで', 'へ', 'に']],
     pure: true,
     asyncFn: true,
-    fn: async function(url: any, sys: any) {
+    fn: async function(url: any, sys: NakoSystem) {
       return sys.__exec('AJAXテキスト取得', [url, sys])
     }
   },
@@ -41,7 +42,7 @@ export default {
     type: 'func',
     josi: [['の'], ['まで', 'へ', 'に']],
     pure: true,
-    fn: function(callback: any, url: any, sys: any) {
+    fn: function(callback: any, url: any, sys: NakoSystem) {
       callback = sys.__findFunc(callback, 'AJAX送信時') // 文字列指定なら関数に変換
       let options = sys.__getSysVar('AJAXオプション')
       if (options === '') { options = { method: 'GET' } }
@@ -65,7 +66,7 @@ export default {
     type: 'func',
     josi: [['に', 'へ', 'と']],
     pure: true,
-    fn: function(option: any, sys: any) {
+    fn: function(option: any, sys: NakoSystem) {
       sys.__setSysVar('AJAXオプション', option)
     },
     return_none: true
@@ -74,7 +75,7 @@ export default {
     type: 'func',
     josi: [['を', 'で']],
     pure: true,
-    fn: function(params: any, sys: any) {
+    fn: function(params: any, sys: NakoSystem) {
       const bodyData = sys.__exec('POSTデータ生成', [params, sys])
       const options = {
         method: 'POST',
@@ -91,7 +92,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(callback: any, sys: any) {
+    fn: function(callback: any, sys: NakoSystem) {
       sys.__setSysVar('AJAX:ONERROR', sys.__findFunc(callback, 'AJAX失敗時')) // 文字列指定なら関数に変換
     }
   },
@@ -100,7 +101,7 @@ export default {
     josi: [['から', 'を']],
     pure: true,
     asyncFn: true,
-    fn: async function(url: any, sys: any) {
+    fn: async function(url: any, sys: NakoSystem) {
       let options = sys.__getSysVar('AJAXオプション')
       if (options === '') { options = { method: 'GET' } }
       const res = await fetch(url, options)
@@ -114,7 +115,7 @@ export default {
     josi: [['から']],
     pure: true,
     asyncFn: true,
-    fn: async function(url: any, sys: any) {
+    fn: async function(url: any, sys: NakoSystem) {
       let options = sys.__getSysVar('AJAXオプション')
       if (options === '') { options = { method: 'GET' } }
       const res = await fetch(url, options)
@@ -134,7 +135,7 @@ export default {
     josi: [['から']],
     pure: true,
     asyncFn: true,
-    fn: async function(url: any, sys: any) {
+    fn: async function(url: any, sys: NakoSystem) {
       let options = sys.__getSysVar('AJAXオプション')
       if (options === '') { options = { method: 'GET' } }
       const res = await fetch(url, options)
@@ -148,7 +149,7 @@ export default {
     type: 'func',
     josi: [['の'], ['まで', 'へ', 'に']],
     pure: true,
-    fn: function(callback: any, url: any, sys: any) {
+    fn: function(callback: any, url: any, sys: NakoSystem) {
       callback = sys.__findFunc(callback, 'GET送信時') // 文字列指定なら関数に変換
       sys.__exec('AJAX送信時', [callback, url, sys])
     },
@@ -158,7 +159,7 @@ export default {
     type: 'func',
     josi: [['の'], ['まで', 'へ', 'に'], ['を']],
     pure: true,
-    fn: function(callback: any, url: any, params: any, sys: any) {
+    fn: function(callback: any, url: any, params: any, sys: NakoSystem) {
       callback = sys.__findFunc(callback, 'POST送信時') // 文字列指定なら関数に変換
       const bodyData = sys.__exec('POSTデータ生成', [params, sys])
       const options = {
@@ -182,7 +183,7 @@ export default {
     type: 'func',
     josi: [['の'], ['まで', 'へ', 'に'], ['を']],
     pure: true,
-    fn: function(callback: any, url: any, params: any, sys: any) {
+    fn: function(callback: any, url: any, params: any, sys: NakoSystem) {
       callback = sys.__findFunc(callback, 'POSTフォーム送信時') // 文字列指定なら関数に変換
       const fd = new FormData()
       for (const key in params) { fd.set(key, params[key]) }
@@ -220,7 +221,7 @@ export default {
     josi: [['まで', 'へ', 'に'], ['を']],
     pure: true,
     asyncFn: true,
-    fn: function(url: any, params: any, sys: any) {
+    fn: function(url: any, params: any, sys: NakoSystem) {
       return new Promise((resolve, reject) => {
         const bodyData = sys.__exec('POSTデータ生成', [params, sys])
         const options = {
@@ -268,7 +269,7 @@ export default {
     type: 'func',
     josi: [['まで', 'へ', 'に']],
     pure: true,
-    fn: function(url: any, sys: any) {
+    fn: function(url: any, sys: NakoSystem) {
       let options = sys.__getSysVar('AJAXオプション')
       if (options === '') { options = { method: 'GET' } }
       return fetch(url, options)
@@ -279,7 +280,7 @@ export default {
     type: 'func',
     josi: [['の', 'から', 'を']],
     pure: true,
-    fn: function(url: any, sys: any) {
+    fn: function(url: any, sys: NakoSystem) {
       return sys.__exec('AJAX保障送信', [url, sys])
     },
     return_none: false
@@ -288,7 +289,7 @@ export default {
     type: 'func',
     josi: [['まで', 'へ', 'に'], ['を']],
     pure: true,
-    fn: function(url: any, params: any, sys: any) {
+    fn: function(url: any, params: any, sys: NakoSystem) {
       const bodyData = sys.__exec('POSTデータ生成', [params, sys])
       const options = {
         method: 'POST',

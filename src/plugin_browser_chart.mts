@@ -1,10 +1,17 @@
+import { NakoBrowsesrSystem } from './plugin_browser_api.mjs'
+
+/** グラフ描画で使う状態を加えた型 (#2739) */
+interface NakoChartSystem extends NakoBrowsesrSystem {
+  __canvas: any
+  __chartjs: any
+}
 export default {
   // @グラフ描画_CHARTJS
   'グラフ描画': { // @ Chart.jsを利用して、DATAのグラフを描画 // @ぐらふびょうが
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       // Chart.jsが使えるかチェック
       const win: any = sys.__getSysVar('WINDOW')
       if (typeof win === 'undefined') {
@@ -42,7 +49,7 @@ export default {
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       data = sys.__exec('二次元グラフデータ変形', ['line', data, sys])
       const d = {
         type: 'line',
@@ -56,7 +63,7 @@ export default {
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       // グラフオプションの差分作成
       const gopt = Object.assign({},
         sys.__getSysVar('グラフオプション'),
@@ -75,7 +82,7 @@ export default {
     josi: [['を', 'で', 'の']],
     pure: true,
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       // グラフオプションの差分作成
       const gopt = Object.assign({},
         sys.__getSysVar('グラフオプション'),
@@ -93,7 +100,7 @@ export default {
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       // グラフオプションの差分作成
       const gopt = Object.assign({},
         sys.__getSysVar('グラフオプション'),
@@ -117,7 +124,7 @@ export default {
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       // グラフオプションの差分作成
       const gopt = Object.assign({},
         sys.__getSysVar('グラフオプション'),
@@ -141,7 +148,7 @@ export default {
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       // グラフオプションの差分作成
       const gopt = Object.assign({},
         sys.__getSysVar('グラフオプション'),
@@ -159,7 +166,7 @@ export default {
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       data = sys.__exec('二次元グラフデータ変形', ['pie', data, sys])
       const d = {
         type: 'pie',
@@ -173,7 +180,7 @@ export default {
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       data = sys.__exec('二次元グラフデータ変形', ['pie', data, sys])
       const d = {
         type: 'doughnut',
@@ -187,7 +194,7 @@ export default {
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       data = sys.__exec('二次元グラフデータ変形', ['pie', data, sys])
       const d = {
         type: 'polarArea',
@@ -201,7 +208,7 @@ export default {
     type: 'func',
     josi: [['を', 'で', 'の']],
     asyncFn: true,
-    fn: async function(data: any, sys: any) {
+    fn: async function(data: any, sys: NakoChartSystem) {
       data = sys.__exec('二次元グラフデータ変形', ['bar', data, sys])
       const d = {
         type: 'radar',
@@ -214,7 +221,7 @@ export default {
   '二次元グラフデータ変形': { // @ 二次元配列をXXグラフ描画の形式に整形する。種類TとDATAを指定。 // @にじげんぐらふでーたへんけい
     type: 'func',
     josi: [['の'], ['を']],
-    fn: function(t: any, dataOrg: any, sys: any) {
+    fn: function(t: any, dataOrg: any, sys: NakoChartSystem) {
       // データを破壊的に変更してしまうので最初にデータをコピー (#1416)
       const data = JSON.parse(JSON.stringify(dataOrg))
       const bgcolorList: string[] = [

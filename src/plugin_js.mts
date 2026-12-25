@@ -64,7 +64,7 @@ const PluginJS = {
     type: 'func',
     josi: [['の']],
     pure: false,
-    fn: function(name: string, sys: any) {
+    fn: function(name: string, sys: NakoSystem) {
       return sys.__findVar(name, null)
     }
   },
@@ -89,7 +89,7 @@ const PluginJS = {
     josi: [['を'], ['で']],
     pure: true,
     asyncFn: true,
-    fn: async function(f: any, args: any, sys: any) {
+    fn: async function(f: any, args: any, sys: NakoSystem) {
       // nameが文字列ならevalして関数を得る
       if (typeof f === 'string') { f = sys.__findFunc(f, 'AWAIT実行') }
       if (!(f instanceof Function)) { throw new Error('『AWAIT実行』の第一引数はなでしこ関数名かFunction型で指定してください。') }

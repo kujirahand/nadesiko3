@@ -1,3 +1,4 @@
+import { NakoBrowsesrSystem } from './plugin_browser_api.mjs'
  
 export default {
   // @DOM部品操作
@@ -8,7 +9,7 @@ export default {
     type: 'func',
     josi: [['に', 'へ']],
     pure: true,
-    fn: function(el: any, sys: any) {
+    fn: function(el: any, sys: NakoBrowsesrSystem) {
       if (typeof el === 'string') { el = sys.__query(el, 'DOM親要素設定', true) }
       sys.__setSysVar('DOM親要素', el)
       sys.__addPropMethod(el)
@@ -19,7 +20,7 @@ export default {
     type: 'func',
     josi: [['に', 'へ']],
     pure: true,
-    fn: function(el: any, sys: any) {
+    fn: function(el: any, sys: NakoBrowsesrSystem) {
       return sys.__exec('DOM親要素設定', [el, sys])
     }
   },
@@ -29,7 +30,7 @@ export default {
     type: 'func',
     josi: [['を', 'に', 'の']],
     pure: true,
-    fn: function(skin: any, sys: any) {
+    fn: function(skin: any, sys: NakoBrowsesrSystem) {
       sys.__setSysVar('DOMスキン', skin)
     },
 
@@ -39,7 +40,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(elm: any, sys: any) {
+    fn: function(elm: any, sys: NakoBrowsesrSystem) {
       const parent = sys.__getSysVar('DOM親要素')
       const btn = (typeof (elm) === 'string') ? document.createElement(elm) : elm
       btn.id = 'nadesi-dom-' + sys.__getSysVar('DOM部品個数')
@@ -64,7 +65,7 @@ export default {
     type: 'func',
     josi: [['の', 'を']],
     pure: true,
-    fn: function(elm: any, sys: any) {
+    fn: function(elm: any, sys: NakoBrowsesrSystem) {
       if (typeof elm === 'string') { elm = sys.__query(elm, 'DOM部品削除', true) }
       if (elm) { elm.parentNode.removeChild(elm) }
     },
@@ -74,7 +75,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(label: any, sys: any) {
+    fn: function(label: any, sys: NakoBrowsesrSystem) {
       const btn = sys.__exec('DOM部品作成', ['button', sys])
       btn.innerHTML = label
       return btn
@@ -84,7 +85,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(text: any, sys: any) {
+    fn: function(text: any, sys: NakoBrowsesrSystem) {
       const inp = sys.__exec('DOM部品作成', ['input', sys])
       inp.type = 'text'
       inp.value = text
@@ -95,7 +96,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(text: any, sys: any) {
+    fn: function(text: any, sys: NakoBrowsesrSystem) {
       const te = sys.__exec('DOM部品作成', ['textarea', sys])
       te.value = text
       return te
@@ -105,7 +106,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(text: any, sys: any) {
+    fn: function(text: any, sys: NakoBrowsesrSystem) {
       const lbl = sys.__exec('DOM部品作成', ['span', sys])
       lbl.innerHTML = text
       return lbl
@@ -115,7 +116,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(size: any, sys: any) {
+    fn: function(size: any, sys: NakoBrowsesrSystem) {
       const cv = sys.__exec('DOM部品作成', ['canvas', sys])
       cv.width = size[0]
       cv.height = size[1]
@@ -130,7 +131,7 @@ export default {
     type: 'func',
     josi: [['の', 'から']],
     pure: true,
-    fn: function(url: any, sys: any) {
+    fn: function(url: any, sys: NakoBrowsesrSystem) {
       const img = sys.__exec('DOM部品作成', ['img', sys])
       img.src = url
       return img
@@ -140,7 +141,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoBrowsesrSystem) {
       const br = sys.__exec('DOM部品作成', ['br', sys])
       return br
     }
@@ -149,7 +150,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(text: any, sys: any) {
+    fn: function(text: any, sys: NakoBrowsesrSystem) {
       // チェックボックスは、<span><input><label></span>で成り立つように構築
       const span = document.createElement('span')
       const inp = document.createElement('input')
@@ -172,7 +173,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(options: any, sys: any) {
+    fn: function(options: any, sys: NakoBrowsesrSystem) {
       const dom = document.createElement('select')
       for (let i = 0; i < options.length; i++) {
         const item = document.createElement('option')
@@ -189,7 +190,7 @@ export default {
     type: 'func',
     josi: [['を'], ['へ', 'に']],
     pure: true,
-    fn: function(options: any, dom: any, sys: any) {
+    fn: function(options: any, dom: any, sys: NakoBrowsesrSystem) {
       if (typeof dom === 'string') { dom = sys.__query(dom, 'セレクトボックスアイテム設定', false) }
       // 既存のoptionsをクリア
       dom.options.length = 0
@@ -207,7 +208,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoBrowsesrSystem) {
       const inp = sys.__exec('DOM部品作成', ['input', sys])
       inp.type = 'color'
       return inp
@@ -217,7 +218,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoBrowsesrSystem) {
       const inp = sys.__exec('DOM部品作成', ['input', sys])
       inp.type = 'date'
       return inp
@@ -227,7 +228,7 @@ export default {
     type: 'func',
     josi: [['の', 'で']],
     pure: true,
-    fn: function(s: any, sys: any) {
+    fn: function(s: any, sys: NakoBrowsesrSystem) {
       const inp = sys.__exec('DOM部品作成', ['input', sys])
       inp.type = 'password'
       inp.value = s
@@ -238,7 +239,7 @@ export default {
     type: 'func',
     josi: [['の', 'で']],
     pure: true,
-    fn: function(range: any, sys: any) {
+    fn: function(range: any, sys: NakoBrowsesrSystem) {
       if (!(range instanceof Array) || range.length < 2) {
         range = [0, 100, 50]
       }
@@ -257,7 +258,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(label: any, sys: any) {
+    fn: function(label: any, sys: NakoBrowsesrSystem) {
       const inp = sys.__exec('DOM部品作成', ['input', sys])
       inp.type = 'submit'
       inp.value = label
@@ -268,7 +269,7 @@ export default {
     type: 'func',
     josi: [['で', 'の'], ['を']],
     pure: true,
-    fn: function(obj: any, s: string|Array<string>|Array<Array<string>>, sys: any) {
+    fn: function(obj: any, s: string|Array<string>|Array<Array<string>>, sys: NakoBrowsesrSystem) {
       const frm = sys.__exec('DOM部品作成', ['form', sys])
       // 可能ならformにobjの値を移し替える
       if (obj instanceof Object) {
@@ -420,7 +421,7 @@ export default {
     type: 'func',
     josi: [['の', 'から']],
     pure: true,
-    fn: function(dom: any, sys: any) {
+    fn: function(dom: any, sys: NakoBrowsesrSystem) {
       if (typeof dom === 'string') { dom = sys.__query(dom, 'フォーム入力一括取得', true) }
       const res: any = {}
       const getChildren = (pa: any) => {
@@ -456,7 +457,7 @@ export default {
     type: 'func',
     josi: [['の', 'から']],
     pure: true,
-    fn: function(aa: any, sys: any) {
+    fn: function(aa: any, sys: NakoBrowsesrSystem) {
       const table = sys.__exec('DOM部品作成', ['table', sys])
       return sys.__exec('テーブル更新', [table, aa, sys])
     }
@@ -465,7 +466,7 @@ export default {
     type: 'func',
     josi: [['の', 'から']],
     pure: true,
-    fn: function(aa: any, sys: any) {
+    fn: function(aa: any, sys: NakoBrowsesrSystem) {
       const domOption = sys.__getSysVar('DOM部品オプション')
       const tmpTableHeader = domOption['テーブルヘッダ']
       domOption['テーブルヘッダ'] = true
@@ -478,7 +479,7 @@ export default {
     type: 'func',
     josi: [['の', 'から']],
     pure: true,
-    fn: function(aa: any, sys: any) {
+    fn: function(aa: any, sys: NakoBrowsesrSystem) {
       const domOption = sys.__getSysVar('DOM部品オプション')
       const tmpTableHeader = domOption['テーブルヘッダ']
       domOption['テーブルヘッダ'] = false
@@ -491,7 +492,7 @@ export default {
     type: 'func',
     josi: [['を'], ['に', 'へ']],
     pure: true,
-    fn: function(tbl: any, aa: any, sys: any) {
+    fn: function(tbl: any, aa: any, sys: NakoBrowsesrSystem) {
       // 既存のテーブルを取得
       if (typeof tbl === 'string') {
         tbl = sys.__query(tbl, 'テーブル更新', false)
@@ -557,7 +558,7 @@ export default {
     type: 'func',
     josi: [['の'], ['を'], ['に', 'へ']],
     pure: true,
-    fn: function(t: any, cell: any, v: string|Array<Array<string>>, sys: any) {
+    fn: function(t: any, cell: any, v: string|Array<Array<string>>, sys: NakoBrowsesrSystem) {
       if (typeof t === 'string') { t = sys.__query(t, 'テーブルセル変更', false) }
       if (typeof (cell) === 'string') { cell = cell.split(',') }
       if (cell.length !== 2) {
@@ -608,7 +609,7 @@ export default {
     josi: [['の']],
     pure: true,
     asyncFn: true,
-    fn: async function(src: string, sys: any) {
+    fn: async function(src: string, sys: NakoBrowsesrSystem) {
       const div = sys.__exec('DOM部品作成', ['div', sys])
       div.classList.add('mermaid')
       div.innerHTML = src
@@ -627,7 +628,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoBrowsesrSystem) {
       const video = sys.__exec('DOM部品作成', ['video', sys])
       return video
     }

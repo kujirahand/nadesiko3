@@ -1,3 +1,9 @@
+import { NakoBrowsesrSystem } from './plugin_browser_api.mjs'
+
+/** システム変数の Map を直接参照する命令で使う型 (#2739) */
+interface NakoBrowserInternalSystem extends NakoBrowsesrSystem {
+  __v0: any
+}
 export default {
   // @システム
   'WNAKOバージョン': { type: 'const', value: '?' }, // @WNAKOばーじょん
@@ -5,7 +11,7 @@ export default {
     type: 'func',
     josi: [],
     pure: true,
-    fn: function(sys: any) {
+    fn: function(sys: NakoBrowserInternalSystem) {
       // v3.3.74以降 plugin_system.mjsと挙動が同じになった
       // デバッグモードでなければ例外を投げることでプログラムを終了させる
       if (sys && sys.__v0) {

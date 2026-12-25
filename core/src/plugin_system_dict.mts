@@ -1,3 +1,4 @@
+import { NakoSystem } from './plugin_api.mjs'
 /**
  * @fileOverview なでしこ3 plugin_system の分割ファイル
  *
@@ -49,7 +50,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(a: any, sys: any) {
+    fn: function(a: any, sys: NakoSystem) {
       return sys.__exec('辞書キー列挙', [a, sys])
     }
   },
@@ -70,7 +71,7 @@ export default {
     type: 'func',
     josi: [['から', 'の'], ['を']],
     pure: true,
-    fn: function(a: any, key: any, sys: any) {
+    fn: function(a: any, key: any, sys: NakoSystem) {
       return sys.__exec('辞書キー削除', [a, key, sys])
     }
   },

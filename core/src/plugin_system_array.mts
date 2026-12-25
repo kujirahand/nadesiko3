@@ -1,3 +1,4 @@
+import { NakoSystem } from './plugin_api.mjs'
 /**
  * @fileOverview なでしこ3 plugin_system の分割ファイル
  *
@@ -56,7 +57,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(a: any, sys: any) {
+    fn: function(a: any, sys: NakoSystem) {
       return sys.__exec('配列要素数', [a])
     }
   },
@@ -64,7 +65,7 @@ export default {
     type: 'func',
     josi: [['の']],
     pure: true,
-    fn: function(a: any, sys: any) {
+    fn: function(a: any, sys: NakoSystem) {
       return sys.__exec('配列要素数', [a])
     }
   },
@@ -143,7 +144,7 @@ export default {
     type: 'func',
     josi: [['で'], ['の', 'を']],
     pure: false,
-    fn: function(f: any, a: any, sys: any) {
+    fn: function(f: any, a: any, sys: NakoSystem) {
       const ufunc = sys.__findFunc(f, '配列カスタムソート') // 文字列指定なら関数に変換
       if (a instanceof Array) {
         return a.sort(ufunc)
@@ -181,7 +182,7 @@ export default {
     type: 'func',
     josi: [['の', 'から'], ['を']],
     pure: true,
-    fn: function(a: any, i: any, sys: any) {
+    fn: function(a: any, i: any, sys: NakoSystem) {
       return sys.__exec('配列切取', [a, i, sys])
     }
   },
@@ -239,7 +240,7 @@ export default {
     type: 'func',
     josi: [['に', 'へ'], ['を']],
     pure: true,
-    fn: function(a: any, b: any, sys: any) {
+    fn: function(a: any, b: any, sys: NakoSystem) {
       return sys.__exec('配列追加', [a, b, sys])
     }
   },
@@ -327,7 +328,7 @@ export default {
     type: 'func',
     josi: [['の', 'から'], ['を']],
     pure: true,
-    fn: function(a: any, i: any, sys: any) {
+    fn: function(a: any, i: any, sys: NakoSystem) {
       return sys.__exec('参照', [a, i, sys])
     }
   },
@@ -462,7 +463,7 @@ export default {
     type: 'func',
     josi: [['を'], ['へ', 'に']],
     pure: true,
-    fn: function(f: any, a: any, sys: any) {
+    fn: function(f: any, a: any, sys: NakoSystem) {
       const ufunc: any = sys.__findFunc(f, '配列関数適用') // 文字列指定なら関数に変換
       const result: any = []
       for (const e of a) {
@@ -475,7 +476,7 @@ export default {
     type: 'func',
     josi: [['を'], ['へ', 'に']],
     pure: true,
-    fn: function(f: any, a: any, sys: any) {
+    fn: function(f: any, a: any, sys: NakoSystem) {
       return sys.__exec('配列関数適用', [f, a, sys])
     }
   },
@@ -483,7 +484,7 @@ export default {
     type: 'func',
     josi: [['で', 'の'], ['を', 'について']],
     pure: true,
-    fn: function(f: any, a: any, sys: any) {
+    fn: function(f: any, a: any, sys: NakoSystem) {
       const ufunc: any = sys.__findFunc(f, '配列フィルタ') // 文字列指定なら関数に変換
       const result: any = []
       for (const e of a) {
@@ -589,7 +590,7 @@ export default {
     type: 'func',
     josi: [['の', 'を']],
     pure: true,
-    fn: function(a: any, sys: any) {
+    fn: function(a: any, sys: NakoSystem) {
       if (!(a instanceof Array)) { throw new Error('『表行列交換』には配列を指定する必要があります。') }
       const cols = sys.__exec('表列数', [a])
       const rows = a.length
@@ -608,7 +609,7 @@ export default {
     type: 'func',
     josi: [['の', 'を']],
     pure: true,
-    fn: function(a: any, sys: any) {
+    fn: function(a: any, sys: NakoSystem) {
       if (!(a instanceof Array)) { throw new Error('『表右回転』には配列を指定する必要があります。') }
       const cols = sys.__exec('表列数', [a])
       const rows = a.length
